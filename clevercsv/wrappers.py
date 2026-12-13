@@ -8,7 +8,10 @@ Author: Gertjan van den Burg
 """
 from __future__ import annotations
 
+import io
 import os
+import shutil
+import tempfile
 import warnings
 
 from typing import TYPE_CHECKING
@@ -19,6 +22,7 @@ from typing import List
 from typing import Mapping
 from typing import Optional
 from typing import TypeVar
+from typing import Union
 
 from ._optional import import_optional_dependency
 from .detect import Detector
@@ -28,12 +32,15 @@ from .dict_read_write import DictWriter
 from .encoding import get_encoding
 from .exceptions import NoDetectionResult
 from .read import reader
+from .utils import sha1sum
 from .write import writer
 
 if TYPE_CHECKING:
     import pandas as pd
 
     from ._types import FileDescriptorOrPath
+    from ._types import StrPath
+    from ._types import SupportsWrite
     from ._types import _DialectLike
     from ._types import _DictReadMapping
 
@@ -399,6 +406,95 @@ def detect_dialect(
             data, verbose=verbose, method=method, skip=skip
         )
     return dialect
+
+
+def standardize(
+    filename: StrPath,
+    output: Optional[StrPath] = None,
+    *,
+    in_place: bool = False,
+    encoding: Optional[str] = None,
+    target_encoding: Optional[str] = None,
+    num_chars: Optional[int] = None,
+    transpose: bool = False,
+    verbose: bool = False,
+) -> Union[str, bool]:
+    """Convert a CSV file to the Excel dialect with CRLF line endings.
+
+    Parameters
+    ----------
+    filename : str or path-like
+        File whose dialect will be detected.
+    output : str or path-like, optional
+        Destination file. Omit to return the CSV as text.
+    in_place : bool
+        Replace the input only if its contents change. Cannot be combined
+        with an output path.
+    encoding : str, optional
+        Input encoding. Detected if omitted.
+    target_encoding : str, optional
+        Output file encoding. Defaults to the input encoding.
+    num_chars : int, optional
+        Limit detection to this many characters. All rows are still written.
+    transpose : bool
+        Transpose the rows and columns in memory before writing.
+    verbose : bool
+        Show detection progress.
+
+    Returns
+    -------
+    str or bool
+        The CSV text if no file is requested. Otherwise True if a file was
+        written, or False if the input was already standard in in-place mode.
+
+    Raises
+    ------
+    NoDetectionResult
+        If the input dialect cannot be detected.
+    ValueError
+        If the output path conflicts with the input or in-place mode.
+    """
+    if output is not None:
+        if in_place:
+            raise ValueError("Cannot specify output with in_place=True.")
+        if os.path.exists(output) and os.path.samefile(filename, output):
+            raise ValueError("Use in_place=True to overwrite the input.")
+
+    encoding = encoding or get_encoding(filename)
+    target_encoding = target_encoding or encoding
+    dialect = detect_dialect(
+        filename, num_chars=num_chars, encoding=encoding, verbose=verbose
+    )
+    if dialect is None:
+        raise NoDetectionResult()
+
+    def write_rows(stream: SupportsWrite[str]) -> None:
+        with open(filename, "r", newline="", encoding=encoding) as fp:
+            rows = reader(fp, dialect=dialect)
+            writer(stream, dialect="excel").writerows(
+                zip(*rows) if transpose else rows
+            )
+
+    if in_place:
+        directory = os.path.dirname(os.path.abspath(filename))
+        with tempfile.TemporaryDirectory(dir=directory) as tmp:
+            path = os.path.join(tmp, "standardized.csv")
+            with open(path, "w", newline="", encoding=target_encoding) as fp:
+                write_rows(fp)
+            if sha1sum(filename) == sha1sum(path):
+                return False
+            shutil.copymode(filename, path)
+            os.replace(path, filename)
+        return True
+
+    if output is None:
+        with io.StringIO(newline="") as stream:
+            write_rows(stream)
+            return stream.getvalue()
+
+    with open(output, "w", newline="", encoding=target_encoding) as fp:
+        write_rows(fp)
+    return True
 
 
 def write_table(

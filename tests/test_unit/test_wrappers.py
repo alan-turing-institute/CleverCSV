@@ -12,6 +12,9 @@ import tempfile
 import types
 import unittest
 
+from pathlib import Path
+from unittest.mock import patch
+
 from typing import Any
 from typing import Dict
 from typing import Iterable
@@ -20,6 +23,8 @@ from typing import Union
 
 import pandas as pd
 
+import clevercsv
+
 from clevercsv import wrappers
 from clevercsv import writer
 from clevercsv.dialect import SimpleDialect
@@ -27,6 +32,62 @@ from clevercsv.exceptions import NoDetectionResult
 
 
 class WrappersTestCase(unittest.TestCase):
+    def test_standardize_text(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "in.csv"
+            original = b"name;note\nAda;one,two\nBob;three\n"
+            path.write_bytes(original)
+            self.assertEqual(
+                clevercsv.standardize(path, encoding="utf-8"),
+                'name,note\r\nAda,"one,two"\r\nBob,three\r\n',
+            )
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_standardize_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "in.csv"
+            out = Path(tmp) / "out.csv"
+            path.write_bytes(b"a;b\n1;\xe9\n")
+            clevercsv.standardize(
+                path,
+                out,
+                encoding="latin-1",
+                target_encoding="utf-8",
+                transpose=True,
+                num_chars=8,
+            )
+            self.assertEqual(out.read_bytes(), b"a,1\r\nb,\xc3\xa9\r\n")
+
+    def test_standardize_in_place(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "in.csv"
+            path.write_bytes(b"a;b\n1;2\n")
+            self.assertTrue(clevercsv.standardize(path, in_place=True))
+            self.assertEqual(path.read_bytes(), b"a,b\r\n1,2\r\n")
+            self.assertFalse(clevercsv.standardize(path, in_place=True))
+
+    def test_standardize_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "in.csv"
+            original = b"a;b\n1;\xe9\n"
+            path.write_bytes(original)
+            with self.assertRaises(ValueError):
+                clevercsv.standardize(path, path, in_place=True)
+            with self.assertRaises(ValueError):
+                clevercsv.standardize(path, path)
+            with patch.object(wrappers, "detect_dialect", return_value=None):
+                with self.assertRaises(NoDetectionResult):
+                    clevercsv.standardize(path, encoding="latin-1")
+            with self.assertRaises(UnicodeEncodeError):
+                clevercsv.standardize(
+                    path,
+                    in_place=True,
+                    encoding="latin-1",
+                    target_encoding="ascii",
+                )
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
+
     def _df_test(
         self, table: List[List[Any]], dialect: SimpleDialect, **kwargs: Any
     ) -> None:
