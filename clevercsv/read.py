@@ -35,7 +35,7 @@ class reader:
         self.original_dialect = dialect
         self._dialect = self._make_simple_dialect(dialect, **fmtparams)
         self.line_num: int = 0
-        self.parser_gen: Optional[Parser] = None
+        self.parser_gen: Optional[Parser[List[str]]] = None
 
     @property
     def dialect(self) -> csv.Dialect:

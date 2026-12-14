@@ -46,7 +46,7 @@ def stream_dicts(
     encoding: Optional[str] = None,
     num_chars: Optional[int] = None,
     verbose: bool = False,
-) -> Iterator["_DictReadMapping"]:
+) -> Iterator["_DictReadMapping[Any, Any]"]:
     """Read a CSV file as a generator over dictionaries
 
     This function streams the rows of the CSV file as dictionaries. The keys of
@@ -99,7 +99,7 @@ def stream_dicts(
         if dialect is None:
             raise NoDetectionResult
 
-        reader: DictReader = DictReader(fid, dialect=dialect)
+        reader: DictReader[str] = DictReader(fid, dialect=dialect)
         for row in reader:
             yield row
 
@@ -110,7 +110,7 @@ def read_dicts(
     encoding: Optional[str] = None,
     num_chars: Optional[int] = None,
     verbose: bool = False,
-) -> List["_DictReadMapping"]:
+) -> List["_DictReadMapping[Any, Any]"]:
     """Read a CSV file as a list of dictionaries
 
     This function returns the rows of the CSV file as a list of dictionaries.

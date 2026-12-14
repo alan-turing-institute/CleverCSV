@@ -103,13 +103,17 @@ class DictReader(
         while row == []:
             row = next(self.reader)
 
-        d: _DictReadMapping = OrderedDict(zip(self.fieldnames, row))
-        lf = len(self.fieldnames)
+        fieldnames = self.fieldnames
+        assert fieldnames is not None
+        d: _DictReadMapping[Union[_T, Any], Union[str, Any]] = OrderedDict(
+            zip(fieldnames, row)
+        )
+        lf = len(fieldnames)
         lr = len(row)
         if lf < lr:
             d[self.restkey] = row[lf:]
         elif lf > lr:
-            for key in self.fieldnames[lr:]:
+            for key in fieldnames[lr:]:
                 d[key] = self.restval
         return d
 

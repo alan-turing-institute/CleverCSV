@@ -23,6 +23,7 @@ _DictRow = Mapping[str, Any]
 _DialectLike = Union[
     str,
     csv.Dialect,
+    type[csv.Dialect],
     _csv.Dialect,
     type[_csv.Dialect],
     SimpleDialect,
