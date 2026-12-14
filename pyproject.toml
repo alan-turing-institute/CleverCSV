@@ -7,7 +7,7 @@ description = "A Python package for handling messy CSV files"
 readme = "README.md"
 requires-python = ">=3.9.0"
 keywords = ["csv"]
-license = {text = "MIT"}
+license = "MIT"
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
@@ -59,7 +59,7 @@ documentation = "https://clevercsv.readthedocs.io/en/latest/"
 changelog = "https://github.com/alan-turing-institute/CleverCSV/blob/master/CHANGELOG.md"
 
 [build-system]
-requires = ["setuptools>=74.1.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [tool.black]
