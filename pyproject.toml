@@ -99,7 +99,7 @@ ignore_errors = true
 include-package-data = true
 
 [tool.setuptools.packages.find]
-exclude = ["tests*", "*.tests*"]
+include = ["clevercsv*"]
 
 [tool.setuptools.package-data]
 clevercsv = ["py.typed"]
