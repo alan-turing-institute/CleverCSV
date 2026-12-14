@@ -317,6 +317,31 @@ def read_dataframe(
         can specify the file encoding here if needed, and it will be used
         during dialect detection.
 
+    Examples
+    --------
+    Dialect detection determines how to split the file into fields. Pandas
+    still infers column types, so an identifier such as ``001`` can be read as
+    the same integer as ``1``. Pass a per-column ``dtype`` to preserve the
+    identifiers while leaving a quantity column available for arithmetic.
+
+    Save this `five-row CSV example
+    <https://spreadsheettoapp.ai/examples/csv-workbook-identifier-handoff.csv>`_
+    locally before running:
+
+    .. code-block:: python
+
+        import clevercsv
+
+        filename = "csv-workbook-identifier-handoff.csv"
+        default = clevercsv.read_dataframe(filename)
+        assert default["ExternalID"].nunique() == 3
+
+        typed = clevercsv.read_dataframe(filename, dtype={"ExternalID": "string"})
+        assert typed["ExternalID"].tolist() == [
+            "001", "1", "010", "10", "9876543210987654"
+        ]
+        assert typed["Quantity"].sum() == 48
+
     """
     if not (os.path.exists(filename) and os.path.isfile(filename)):
         raise ValueError("Filename must be a regular file")
