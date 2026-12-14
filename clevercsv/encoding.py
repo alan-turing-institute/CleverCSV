@@ -9,6 +9,8 @@ This file is part of CleverCSV.
 
 """
 
+import codecs
+
 from typing import Optional
 
 import chardet
@@ -51,14 +53,29 @@ def get_encoding(
     else:
         detector = cchardet.UniversalDetector()
 
+    first_chunk: Optional[bytes] = None
     final_chunk = False
     blk_size = 65536
     with open(filename, "rb") as fid:
         while (not final_chunk) and (not detector.done):
             chunk = fid.read(blk_size)
+            if first_chunk is None:
+                first_chunk = chunk
             if len(chunk) < blk_size:
                 final_chunk = True
             detector.feed(chunk)
     detector.close()
-    encoding = detector.result.get("encoding", None)
+    encoding: Optional[str] = detector.result.get("encoding", None)
+
+    if (
+        cchardet is not None
+        and encoding is not None
+        and first_chunk is not None
+    ):
+        try:
+            decoder = codecs.getincrementaldecoder(encoding)()
+            decoder.decode(first_chunk, final=len(first_chunk) < blk_size)
+        except (UnicodeDecodeError, LookupError):
+            return get_encoding(filename, try_cchardet=False)
+
     return encoding

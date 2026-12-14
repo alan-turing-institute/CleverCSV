@@ -104,6 +104,20 @@ class EncodingTestCase(unittest.TestCase):
                     case.cchardet_encodings,
                 )
 
+    def test_encoding_cchardet_decodable_fallback(self) -> None:
+        try:
+            _ = import_optional_dependency("cchardet")
+        except ImportError:
+            self.skipTest("Failed to import cchardet, skipping this test")
+
+        table: List[List[Any]] = [["Å", "B", "C"], [1, 2, 3], [4, 5, 6]]
+        tmpfname = self._build_file(table, "ISO-8859-1")
+        detected = get_encoding(tmpfname, try_cchardet=True)
+        self.assertIsNotNone(detected)
+        with open(tmpfname, "r", encoding=detected) as fp:
+            content = fp.read()
+        self.assertTrue(len(content) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()
