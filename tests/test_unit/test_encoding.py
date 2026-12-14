@@ -44,10 +44,14 @@ class EncodingTestCase(unittest.TestCase):
 
     cases: List[Instance] = [
         Instance(
-            table=[["Å", "B", "C"], [1, 2, 3], [4, 5, 6]],
+            table=[
+                ["Über", "Größe", "Straße"],
+                ["München", "Köln", "Zürich"],
+                [1, 2, 3],
+            ],
             source_encoding="ISO-8859-1",
-            chardet_encodings={"ISO-8859-1", "KOI8-R"},
-            cchardet_encodings={"WINDOWS-1252"},
+            chardet_encodings={"ISO-8859-1", "Windows-1252"},
+            cchardet_encodings={"ISO-8859-1", "WINDOWS-1252"},
         ),
         Instance(
             table=[["A", "B", "C"], [1, 2, 3], [4, 5, 6]],

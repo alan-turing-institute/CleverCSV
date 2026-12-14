@@ -135,7 +135,11 @@ class WrappersTestCase(unittest.TestCase):
         with self.subTest(name="simple_nchar"):
             self._df_test(table, dialect, num_char=10)
 
-        table = [["Ä", "Ð", "Ç"], [1, 2, 3], [4, 5, 6]]
+        table = [
+            ["Über", "Größe", "Straße"],
+            ["München", "Köln", "Zürich"],
+            ["Düsseldorf", "Nürnberg", "Lübeck"],
+        ]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
         with self.subTest(name="simple_encoding"):
             self._df_test(table, dialect, num_char=10, encoding="latin1")
