@@ -96,6 +96,16 @@ class WriterTestCase(unittest.TestCase):
             dialect=SimpleDialect(delimiter=",", quotechar="|", escapechar=""),
         )
 
+    def test_write_no_quotechar_does_not_escape_quote(self) -> None:
+        # A dialect without a quote character must not escape '"'
+        dialect = SimpleDialect(delimiter=",", quotechar="", escapechar="\\")
+        self._write_test(['a"b', "p,q"], 'a"b,p\\,q', dialect=dialect)
+        with tempfile.TemporaryFile("w+", newline="", prefix="ccsv_") as fp:
+            clevercsv.writer(fp, dialect=dialect).writerow(['a"b', "p,q"])
+            fp.seek(0)
+            rows = list(clevercsv.reader(fp, dialect=dialect))
+        self.assertEqual(rows, [['a"b', "p,q"]])
+
     def test_write_csv_dialect(self) -> None:
         self._write_test(
             ["a", 1, "p,q"],
