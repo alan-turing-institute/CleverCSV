@@ -13,10 +13,6 @@ import functools
 import json
 
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 import _csv
 
@@ -52,9 +48,9 @@ class SimpleDialect:
 
     def __init__(
         self,
-        delimiter: Optional[str],
-        quotechar: Optional[str],
-        escapechar: Optional[str],
+        delimiter: str | None,
+        quotechar: str | None,
+        escapechar: str | None,
         strict: bool = False,
     ):
         self.delimiter = delimiter
@@ -85,7 +81,7 @@ class SimpleDialect:
 
     @classmethod
     def from_dict(
-        cls: type["SimpleDialect"], d: Dict[str, Any]
+        cls: type["SimpleDialect"], d: dict[str, Any]
     ) -> "SimpleDialect":
         dialect = cls(
             d["delimiter"], d["quotechar"], d["escapechar"], strict=d["strict"]
@@ -95,7 +91,7 @@ class SimpleDialect:
     @classmethod
     def from_csv_dialect(
         cls: type["SimpleDialect"],
-        d: Union[_csv.Dialect, csv.Dialect],
+        d: _csv.Dialect | csv.Dialect,
     ) -> "SimpleDialect":
         delimiter = "" if d.delimiter is None else d.delimiter
         quotechar = "" if d.quoting == csv.QUOTE_NONE else d.quotechar
@@ -119,7 +115,7 @@ class SimpleDialect:
 
         return dialect()
 
-    def to_dict(self) -> Dict[str, Union[str, bool, None]]:
+    def to_dict(self) -> dict[str, str | bool | None]:
         self.validate()
         d = dict(
             delimiter=self.delimiter,
@@ -147,7 +143,7 @@ class SimpleDialect:
 
     def __key(
         self,
-    ) -> Tuple[Optional[str], Optional[str], Optional[str], bool]:
+    ) -> tuple[str | None, str | None, str | None, bool]:
         return (self.delimiter, self.quotechar, self.escapechar, self.strict)
 
     def __hash__(self) -> int:

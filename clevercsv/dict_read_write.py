@@ -16,18 +16,16 @@ import warnings
 
 from collections import OrderedDict
 from collections.abc import Collection
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Generic
-from typing import Iterable
-from typing import Iterator
 from typing import Literal
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import TypeVar
-from typing import Union
 from typing import cast
 
 from clevercsv.read import reader
@@ -42,14 +40,14 @@ _T = TypeVar("_T")
 
 
 class DictReader(
-    Generic[_T], Iterator["_DictReadMapping[Union[_T, Any], Union[str, Any]]"]
+    Generic[_T], Iterator["_DictReadMapping[_T | Any, str | Any]"]
 ):
     def __init__(
         self,
         f: Iterable[str],
-        fieldnames: Optional[Sequence[_T]] = None,
-        restkey: Optional[str] = None,
-        restval: Optional[str] = None,
+        fieldnames: Sequence[_T] | None = None,
+        restkey: str | None = None,
+        restval: str | None = None,
         dialect: "_DialectLike" = "excel",
         *args: Any,
         **kwds: Any,
@@ -65,7 +63,7 @@ class DictReader(
         return self
 
     @property
-    def fieldnames(self) -> Optional[Sequence[_T]]:
+    def fieldnames(self) -> Sequence[_T] | None:
         if self._fieldnames is None:
             try:
                 fieldnames = next(self.reader)
@@ -94,7 +92,7 @@ class DictReader(
     def fieldnames(self, value: Sequence[_T]) -> None:
         self._fieldnames = value
 
-    def __next__(self) -> "_DictReadMapping[Union[_T, Any], Union[str, Any]]":
+    def __next__(self) -> "_DictReadMapping[_T | Any, str | Any]":
         if self.line_num == 0:
             self.fieldnames
         row = next(self.reader)
@@ -105,7 +103,7 @@ class DictReader(
 
         fieldnames = self.fieldnames
         assert fieldnames is not None
-        d: _DictReadMapping[Union[_T, Any], Union[str, Any]] = OrderedDict(
+        d: _DictReadMapping[_T | Any, str | Any] = OrderedDict(
             zip(fieldnames, row)
         )
         lf = len(fieldnames)
@@ -123,7 +121,7 @@ class DictWriter(Generic[_T]):
         self,
         f: SupportsWrite[str],
         fieldnames: Collection[_T],
-        restval: Optional[Any] = "",
+        restval: Any | None = "",
         extrasaction: Literal["raise", "ignore"] = "raise",
         dialect: "_DialectLike" = "excel",
         *args: Any,

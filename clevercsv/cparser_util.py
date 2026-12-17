@@ -7,13 +7,10 @@ Python utility functions that wrap the C parser.
 
 import io
 
+from collections.abc import Iterable
+from collections.abc import Iterator
+
 from typing import Any
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 from .cparser import Error as ParserError
 from .cparser import Parser
@@ -48,12 +45,12 @@ def field_size_limit(*args: Any, **kwargs: Any) -> int:
 
 def _parse_data(
     data: Iterable[str],
-    delimiter: Optional[str],
-    quotechar: Optional[str],
-    escapechar: Optional[str],
+    delimiter: str | None,
+    quotechar: str | None,
+    escapechar: str | None,
     strict: bool,
     return_quoted: bool = False,
-) -> Iterator[Union[List[str], List[Tuple[str, bool]]]]:
+) -> Iterator[list[str] | list[tuple[str, bool]]]:
     parser = Parser(
         data,
         delimiter=delimiter,
@@ -72,13 +69,13 @@ def _parse_data(
 
 def parse_data(
     data: Iterable[str],
-    dialect: Optional[SimpleDialect] = None,
-    delimiter: Optional[str] = None,
-    quotechar: Optional[str] = None,
-    escapechar: Optional[str] = None,
-    strict: Optional[bool] = None,
+    dialect: SimpleDialect | None = None,
+    delimiter: str | None = None,
+    quotechar: str | None = None,
+    escapechar: str | None = None,
+    strict: bool | None = None,
     return_quoted: bool = False,
-) -> Iterator[Union[List[str], List[Tuple[str, bool]]]]:
+) -> Iterator[list[str] | list[tuple[str, bool]]]:
     """Parse the data given a dialect using the C parser
 
     Parameters
@@ -143,7 +140,7 @@ def parse_string(
     data: str,
     dialect: SimpleDialect,
     return_quoted: bool = False,
-) -> Iterator[Union[List[str], List[Tuple[str, bool]]]]:
+) -> Iterator[list[str] | list[tuple[str, bool]]]:
     """Utility for when the CSV file is encoded as a single string"""
     return parse_data(
         iter(io.StringIO(data, newline="")),

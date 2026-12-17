@@ -5,7 +5,6 @@ import sys
 import time
 
 from typing import Any
-from typing import Dict
 
 from wilderness import Command
 
@@ -128,7 +127,7 @@ class DetectCommand(Command):
             if self.args.add_runtime:
                 print(f"runtime = {runtime}")
         elif self.args.json:
-            dialect_dict: Dict[str, Any] = dialect.to_dict()
+            dialect_dict: dict[str, Any] = dialect.to_dict()
             if self.args.add_runtime:
                 dialect_dict["runtime"] = runtime
             print(json.dumps(dialect_dict))

@@ -7,13 +7,9 @@ Author: Gertjan van den Burg
 
 """
 
+from collections.abc import Iterable
 from enum import Enum
 from io import StringIO
-
-from typing import Dict
-from typing import Iterable
-from typing import Optional
-from typing import Union
 
 from .consistency import ConsistencyDetector
 from .dialect import SimpleDialect
@@ -55,20 +51,20 @@ class Detector:
     def sniff(
         self,
         sample: str,
-        delimiters: Optional[Iterable[str]] = None,
+        delimiters: Iterable[str] | None = None,
         verbose: bool = False,
-    ) -> Optional[SimpleDialect]:
+    ) -> SimpleDialect | None:
         # Compatibility method for Python
         return self.detect(sample, delimiters=delimiters, verbose=verbose)
 
     def detect(
         self,
         sample: str,
-        delimiters: Optional[Iterable[str]] = None,
+        delimiters: Iterable[str] | None = None,
         verbose: bool = False,
-        method: Union[DetectionMethod, str] = DetectionMethod.AUTO,
+        method: DetectionMethod | str = DetectionMethod.AUTO,
         skip: bool = True,
-    ) -> Optional[SimpleDialect]:
+    ) -> SimpleDialect | None:
         """Detect the dialect of a CSV file
 
         This method detects the dialect of the CSV file using the specified
@@ -152,11 +148,11 @@ class Detector:
         header = next(rdr)  # assume first row is header
 
         columns = len(header)
-        columnTypes: Dict[int, Optional[Union[int, type]]] = {}
+        columnTypes: dict[int, int | type | None] = {}
         for i in range(columns):
             columnTypes[i] = None
 
-        thisType: Union[int, type]
+        thisType: int | type
         checked = 0
         for row in rdr:
             # arbitrary number of rows to check, to keep it sane

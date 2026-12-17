@@ -7,13 +7,9 @@ Author: Gertjan van den Burg
 
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
-
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
 
 from . import field_size_limit
 from .break_ties import tie_breaker
@@ -43,8 +39,8 @@ class ConsistencyScore:
     """
 
     P: float
-    T: Optional[float]
-    Q: Optional[float]
+    T: float | None
+    Q: float | None
 
 
 class ConsistencyDetector:
@@ -88,8 +84,8 @@ class ConsistencyDetector:
         self._cached_is_known_type = cached_is_known_type
 
     def detect(
-        self, data: str, delimiters: Optional[List[str]] = None
-    ) -> Optional[SimpleDialect]:
+        self, data: str, delimiters: list[str] | None = None
+    ) -> SimpleDialect | None:
         """Detect the dialect using the consistency measure
 
         Parameters
@@ -120,7 +116,7 @@ class ConsistencyDetector:
 
         scores = self.compute_consistency_scores(data, dialects)
         best_dialects = ConsistencyDetector.get_best_dialects(scores)
-        result: Optional[SimpleDialect] = None
+        result: SimpleDialect | None = None
         if len(best_dialects) == 1:
             result = best_dialects[0]
         else:
@@ -130,8 +126,8 @@ class ConsistencyDetector:
         return result
 
     def compute_consistency_scores(
-        self, data: str, dialects: List[SimpleDialect]
-    ) -> Dict[SimpleDialect, ConsistencyScore]:
+        self, data: str, dialects: list[SimpleDialect]
+    ) -> dict[SimpleDialect, ConsistencyScore]:
         """Compute the consistency score for each dialect
 
         This function computes the consistency score for each dialect. This is
@@ -157,7 +153,7 @@ class ConsistencyDetector:
 
         """
 
-        scores: Dict[SimpleDialect, ConsistencyScore] = {}
+        scores: dict[SimpleDialect, ConsistencyScore] = {}
         incumbent_score = -float("inf")
         for dialect in sorted(dialects):
             P = pattern_score(data, dialect)
@@ -180,8 +176,8 @@ class ConsistencyDetector:
 
     @staticmethod
     def get_best_dialects(
-        scores: Dict[SimpleDialect, ConsistencyScore]
-    ) -> List[SimpleDialect]:
+        scores: dict[SimpleDialect, ConsistencyScore]
+    ) -> list[SimpleDialect]:
         """Identify the dialects with the highest consistency score"""
         Qscores = [score.Q for score in scores.values()]
         Qmax = -float("inf")
@@ -208,10 +204,10 @@ class ConsistencyDetector:
 
 def detect_dialect_consistency(
     data: str,
-    delimiters: Optional[Iterable[str]] = None,
+    delimiters: Iterable[str] | None = None,
     skip: bool = True,
     verbose: bool = False,
-) -> Optional[SimpleDialect]:
+) -> SimpleDialect | None:
     """Helper function that wraps ConsistencyDetector"""
     # Mostly kept for backwards compatibility
     consistency_detector = ConsistencyDetector(skip=skip, verbose=verbose)

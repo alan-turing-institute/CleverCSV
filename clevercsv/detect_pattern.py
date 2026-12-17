@@ -10,8 +10,7 @@ Author: Gertjan van den Burg
 import collections
 import re
 
-from typing import Optional
-from typing import Pattern
+from re import Pattern
 
 from .cabstraction import base_abstraction
 from .cabstraction import c_merge_with_quotechar
@@ -82,9 +81,7 @@ def make_abstraction(data: str, dialect: SimpleDialect) -> str:
     return A
 
 
-def merge_with_quotechar(
-    S: str, dialect: Optional[SimpleDialect] = None
-) -> str:
+def merge_with_quotechar(S: str, dialect: SimpleDialect | None = None) -> str:
     """Merge quoted blocks in the abstraction
 
     This function takes the abstract representation and merges quoted blocks

@@ -15,10 +15,7 @@ import importlib
 
 from types import ModuleType
 
-from typing import Dict
-from typing import List
 from typing import NamedTuple
-from typing import Optional
 
 from packaging.version import Version
 
@@ -30,7 +27,7 @@ class OptionalDependency(NamedTuple):
 
 
 # update this when changing pyproject.toml
-OPTIONAL_DEPENDENCIES: List[OptionalDependency] = [
+OPTIONAL_DEPENDENCIES: list[OptionalDependency] = [
     OptionalDependency("tabview", "tabview", "1.4"),
     OptionalDependency("pandas", "pandas", "0.24.1"),
     OptionalDependency("cchardet", "faust-cchardet", "2.1.18"),
@@ -40,7 +37,7 @@ OPTIONAL_DEPENDENCIES: List[OptionalDependency] = [
 
 def import_optional_dependency(
     name: str, raise_on_missing: bool = True
-) -> Optional[ModuleType]:
+) -> ModuleType | None:
     """
     Import an optional dependency.
 
@@ -80,7 +77,7 @@ def import_optional_dependency(
         else:
             return None
 
-    opt_dependencies: Dict[str, OptionalDependency] = {
+    opt_dependencies: dict[str, OptionalDependency] = {
         d.import_name: d for d in OPTIONAL_DEPENDENCIES
     }
 

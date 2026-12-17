@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
 
 from typing import Any
-from typing import List
-from typing import Optional
 
 from clevercsv import __version__
 from clevercsv.dialect import SimpleDialect
 
 
-def parse_int(val: Any, name: str) -> Optional[int]:
+def parse_int(val: Any, name: str) -> int | None:
     """Parse a number to an integer if possible"""
     if val is None:
         return val
@@ -23,9 +21,9 @@ def parse_int(val: Any, name: str) -> Optional[int]:
 def generate_code(
     filename: str,
     dialect: SimpleDialect,
-    encoding: Optional[str],
+    encoding: str | None,
     use_pandas: bool = False,
-) -> List[str]:
+) -> list[str]:
     assert dialect.quotechar is not None
     d = '"\\t"' if dialect.delimiter == "\t" else f'"{dialect.delimiter}"'
     q = '"%s"' % (dialect.quotechar.replace('"', '\\"'))

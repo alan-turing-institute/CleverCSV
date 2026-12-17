@@ -9,7 +9,6 @@ import sys
 import tempfile
 
 from typing import TYPE_CHECKING
-from typing import Optional
 
 from wilderness import Command
 
@@ -176,11 +175,11 @@ class StandardizeCommand(Command):
     def handle_path(
         self,
         path: StrPath,
-        output: Optional[StrPath],
-        encoding: Optional[str] = None,
-        num_chars: Optional[int] = None,
+        output: StrPath | None,
+        encoding: str | None = None,
+        num_chars: int | None = None,
         verbose: bool = False,
-        target_encoding: Optional[str] = None,
+        target_encoding: str | None = None,
     ) -> int:
         encoding = encoding or get_encoding(path)
         target_encoding = target_encoding or encoding
@@ -202,7 +201,7 @@ class StandardizeCommand(Command):
         path: StrPath,
         stream: SupportsWrite[str],
         dialect: SimpleDialect,
-        encoding: Optional[str],
+        encoding: str | None,
     ) -> None:
         with open(path, "r", newline="", encoding=encoding) as fp:
             read = reader(fp, dialect=dialect)
@@ -217,7 +216,7 @@ class StandardizeCommand(Command):
         path: StrPath,
         stream: SupportsWrite[str],
         dialect: SimpleDialect,
-        encoding: Optional[str],
+        encoding: str | None,
     ) -> None:
         with open(path, "r", newline="", encoding=encoding) as fp:
             read = reader(fp, dialect=dialect)
@@ -230,7 +229,7 @@ class StandardizeCommand(Command):
         path: StrPath,
         stream: SupportsWrite[str],
         dialect: SimpleDialect,
-        encoding: Optional[str],
+        encoding: str | None,
     ) -> None:
         if self.args.transpose:
             self._write_transposed(path, stream, dialect, encoding)
@@ -241,8 +240,8 @@ class StandardizeCommand(Command):
         self,
         path: StrPath,
         dialect: SimpleDialect,
-        encoding: Optional[str],
-        target_encoding: Optional[str],
+        encoding: str | None,
+        target_encoding: str | None,
     ) -> int:
         """In-place mode overwrites the input file, if necessary
 
@@ -267,7 +266,7 @@ class StandardizeCommand(Command):
         return 2
 
     def _to_stdout(
-        self, path: StrPath, dialect: SimpleDialect, encoding: Optional[str]
+        self, path: StrPath, dialect: SimpleDialect, encoding: str | None
     ) -> int:
         stream = io.StringIO(newline="")
         self._write_to_stream(path, stream, dialect, encoding)
@@ -280,8 +279,8 @@ class StandardizeCommand(Command):
         path: StrPath,
         output: StrPath,
         dialect: SimpleDialect,
-        encoding: Optional[str],
-        target_encoding: Optional[str],
+        encoding: str | None,
+        target_encoding: str | None,
     ) -> int:
         with open(output, "w", newline="", encoding=target_encoding) as fp:
             self._write_to_stream(path, fp, dialect, encoding)

@@ -12,8 +12,9 @@ import csv
 import tempfile
 import unittest
 
+from collections.abc import Iterable
+
 from typing import Any
-from typing import Iterable
 
 import clevercsv
 

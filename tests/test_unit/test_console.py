@@ -12,8 +12,6 @@ import tempfile
 import unittest
 
 from typing import Any
-from typing import List
-from typing import Optional
 
 from wilderness import Tester
 
@@ -24,7 +22,7 @@ from clevercsv.dialect import SimpleDialect
 from clevercsv.encoding import get_encoding
 from clevercsv.write import writer
 
-TableType = List[List[Any]]
+TableType = list[list[Any]]
 
 
 class ConsoleTestCase(unittest.TestCase):
@@ -32,8 +30,8 @@ class ConsoleTestCase(unittest.TestCase):
         self,
         table: TableType,
         dialect: _DialectLike,
-        encoding: Optional[str] = None,
-        newline: Optional[str] = None,
+        encoding: str | None = None,
+        newline: str | None = None,
     ) -> str:
         tmpfd, tmpfname = tempfile.mkstemp(
             prefix="ccsv_",

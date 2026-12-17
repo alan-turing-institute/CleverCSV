@@ -11,17 +11,13 @@ This file is part of CleverCSV.
 
 import codecs
 
-from typing import Optional
-
 import chardet
 
 from ._optional import import_optional_dependency
 from ._types import _OpenFile
 
 
-def get_encoding(
-    filename: _OpenFile, try_cchardet: bool = True
-) -> Optional[str]:
+def get_encoding(filename: _OpenFile, try_cchardet: bool = True) -> str | None:
     """Get the encoding of the file
 
     This function uses the chardet package for detecting the encoding of a
@@ -53,7 +49,7 @@ def get_encoding(
     else:
         detector = cchardet.UniversalDetector()
 
-    first_chunk: Optional[bytes] = None
+    first_chunk: bytes | None = None
     final_chunk = False
     blk_size = 65536
     with open(filename, "rb") as fid:
@@ -65,7 +61,7 @@ def get_encoding(
                 final_chunk = True
             detector.feed(chunk)
     detector.close()
-    encoding: Optional[str] = detector.result.get("encoding", None)
+    encoding: str | None = detector.result.get("encoding", None)
 
     if (
         cchardet is not None

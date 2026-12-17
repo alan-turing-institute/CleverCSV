@@ -11,12 +11,10 @@ import codecs
 import sys
 import unicodedata
 
-from typing import Iterable
-from typing import Optional
-from typing import Set
+from collections.abc import Iterable
 
 #: Set of default characters to *never* consider as escape character
-DEFAULT_BLOCK_CHARS: Set[str] = set(
+DEFAULT_BLOCK_CHARS: set[str] = set(
     [
         "!",
         "?",
@@ -34,7 +32,7 @@ DEFAULT_BLOCK_CHARS: Set[str] = set(
 )
 
 #: Set of characters in the Unicode "Po" category
-UNICODE_PO_CHARS: Set[str] = set(
+UNICODE_PO_CHARS: set[str] = set(
     [
         c
         for c in map(chr, range(sys.maxunicode + 1))
@@ -44,7 +42,7 @@ UNICODE_PO_CHARS: Set[str] = set(
 
 
 def is_potential_escapechar(
-    char: str, encoding: str, block_char: Optional[Iterable[str]] = None
+    char: str, encoding: str, block_char: Iterable[str] | None = None
 ) -> bool:
     """Check if a character is a potential escape character.
 

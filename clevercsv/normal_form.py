@@ -14,12 +14,9 @@ Author: Gertjan van den Burg
 
 import itertools
 
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 import regex
 
@@ -27,16 +24,16 @@ from .dialect import SimpleDialect
 from .escape import is_potential_escapechar
 from .utils import pairwise
 
-DELIMS: List[str] = [",", ";", "|", "\t"]
-QUOTECHARS: List[str] = ["'", '"']
+DELIMS: list[str] = [",", ";", "|", "\t"]
+QUOTECHARS: list[str] = ["'", '"']
 
 
 def detect_dialect_normal(
     data: str,
     encoding: str = "UTF-8",
-    delimiters: Optional[Iterable[str]] = None,
+    delimiters: Iterable[str] | None = None,
     verbose: bool = False,
-) -> Optional[SimpleDialect]:
+) -> SimpleDialect | None:
     """Detect the normal form of a file from a given sample
 
     Parameters
@@ -62,8 +59,8 @@ def detect_dialect_normal(
                 print("Not normal, has potential escapechar.")
             return None
 
-    form_and_dialect: List[
-        Tuple[
+    form_and_dialect: list[
+        tuple[
             int, Callable[[Sequence[str], SimpleDialect], bool], SimpleDialect
         ]
     ] = []
@@ -197,7 +194,7 @@ def is_elementary(cell: str) -> bool:
     )
 
 
-def split_file(data: str) -> List[str]:
+def split_file(data: str) -> list[str]:
     data = strip_trailing_crnl(data)
     if "\r\n" in data:
         return data.split("\r\n")
@@ -208,7 +205,7 @@ def split_file(data: str) -> List[str]:
     return [data]
 
 
-def split_row(row: str, dialect: SimpleDialect) -> List[str]:
+def split_row(row: str, dialect: SimpleDialect) -> list[str]:
     # no nested quotes
     assert dialect.quotechar is not None
     if (not dialect.quotechar) or (dialect.quotechar not in row):

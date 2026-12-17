@@ -9,9 +9,9 @@ Author: Gertjan van den Burg
 
 import hashlib
 
-from typing import Iterable
-from typing import Iterator
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Iterator
+
 from typing import TypeVar
 
 from clevercsv._types import AnyPath
@@ -19,7 +19,7 @@ from clevercsv._types import AnyPath
 T = TypeVar("T")
 
 
-def pairwise(iterable: Iterable[T]) -> Iterator[Tuple[T, T]]:
+def pairwise(iterable: Iterable[T]) -> Iterator[tuple[T, T]]:
     "s - > (s0, s1), (s1, s2), (s2, s3), ..."
     a = iter(iterable)
     b = iter(iterable)

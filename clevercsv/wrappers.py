@@ -11,13 +11,12 @@ from __future__ import annotations
 import os
 import warnings
 
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Mapping
+
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import TypeVar
 
 from ._optional import import_optional_dependency
@@ -42,9 +41,9 @@ _T = TypeVar("_T")
 
 def stream_dicts(
     filename: FileDescriptorOrPath,
-    dialect: Optional[_DialectLike] = None,
-    encoding: Optional[str] = None,
-    num_chars: Optional[int] = None,
+    dialect: _DialectLike | None = None,
+    encoding: str | None = None,
+    num_chars: int | None = None,
     verbose: bool = False,
 ) -> Iterator["_DictReadMapping[Any, Any]"]:
     """Read a CSV file as a generator over dictionaries
@@ -106,11 +105,11 @@ def stream_dicts(
 
 def read_dicts(
     filename: "FileDescriptorOrPath",
-    dialect: Optional["_DialectLike"] = None,
-    encoding: Optional[str] = None,
-    num_chars: Optional[int] = None,
+    dialect: _DialectLike | None = None,
+    encoding: str | None = None,
+    num_chars: int | None = None,
     verbose: bool = False,
-) -> List["_DictReadMapping[Any, Any]"]:
+) -> list["_DictReadMapping[Any, Any]"]:
     """Read a CSV file as a list of dictionaries
 
     This function returns the rows of the CSV file as a list of dictionaries.
@@ -165,11 +164,11 @@ def read_dicts(
 
 def read_table(
     filename: "FileDescriptorOrPath",
-    dialect: Optional["_DialectLike"] = None,
-    encoding: Optional[str] = None,
-    num_chars: Optional[int] = None,
+    dialect: _DialectLike | None = None,
+    encoding: str | None = None,
+    num_chars: int | None = None,
     verbose: bool = False,
-) -> List[List[str]]:
+) -> list[list[str]]:
     """Read a CSV file as a table (a list of lists)
 
     This is a convenience function that reads a CSV file and returns the data
@@ -224,11 +223,11 @@ def read_table(
 
 def stream_table(
     filename: "FileDescriptorOrPath",
-    dialect: Optional["_DialectLike"] = None,
-    encoding: Optional[str] = None,
-    num_chars: Optional[int] = None,
+    dialect: _DialectLike | None = None,
+    encoding: str | None = None,
+    num_chars: int | None = None,
     verbose: bool = False,
-) -> Iterator[List[str]]:
+) -> Iterator[list[str]]:
     """Read a CSV file as a generator over rows of a table
 
     This is a convenience function that reads a CSV file and returns the data
@@ -286,7 +285,7 @@ def stream_table(
 def read_dataframe(
     filename: "FileDescriptorOrPath",
     *args: Any,
-    num_chars: Optional[int] = None,
+    num_chars: int | None = None,
     **kwargs: Any,
 ) -> pd.DataFrame:
     """Read a CSV file to a Pandas dataframe
@@ -349,12 +348,12 @@ def read_dataframe(
 
 def detect_dialect(
     filename: "FileDescriptorOrPath",
-    num_chars: Optional[int] = None,
-    encoding: Optional[str] = None,
+    num_chars: int | None = None,
+    encoding: str | None = None,
     verbose: bool = False,
     method: str = "auto",
     skip: bool = True,
-) -> Optional[SimpleDialect]:
+) -> SimpleDialect | None:
     """Detect the dialect of a CSV file
 
     This is a utility function that simply returns the detected dialect of a
@@ -406,7 +405,7 @@ def write_table(
     filename: "FileDescriptorOrPath",
     dialect: "_DialectLike" = "excel",
     transpose: bool = False,
-    encoding: Optional[str] = None,
+    encoding: str | None = None,
 ) -> None:
     """Write a table (a list of lists) to a file
 
@@ -462,7 +461,7 @@ def write_dicts(
     items: Iterable[Mapping[_T, Any]],
     filename: "FileDescriptorOrPath",
     dialect: "_DialectLike" = "excel",
-    encoding: Optional[str] = None,
+    encoding: str | None = None,
 ) -> None:
     """Write a list of dicts to a file
 

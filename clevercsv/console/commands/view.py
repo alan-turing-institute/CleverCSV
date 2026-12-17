@@ -2,9 +2,7 @@
 
 import sys
 
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 from wilderness import Command
 
@@ -52,7 +50,7 @@ class ViewCommand(Command):
             help="Transpose the columns of the input file before viewing",
         )
 
-    def _tabview(self, rows: List[List[str]]) -> None:
+    def _tabview(self, rows: list[list[str]]) -> None:
         if sys.platform == "win32":
             print(
                 "Error: unfortunately Tabview is not available on Windows, so "
@@ -82,7 +80,7 @@ class ViewCommand(Command):
 
         if self.args.transpose:
             max_row_length = max(map(len, rows))
-            fixed_rows: List[Sequence[Optional[str]]] = []
+            fixed_rows: list[Sequence[str | None]] = []
             for row in rows:
                 if len(row) == max_row_length:
                     fixed_rows.append(row)
