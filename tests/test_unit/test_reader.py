@@ -83,7 +83,9 @@ class ReaderTestCase(unittest.TestCase):
             self._read_test([bigline], [[bigstring, bigstring]])
             self.assertEqual(clevercsv.field_size_limit(), size)
             clevercsv.field_size_limit(size=-1)
-            self.assertRaises(clevercsv.Error, self._read_test, [bigline], [])
+            with self.assertRaises(clevercsv.Error) as ctx:
+                self._read_test([bigline], [])
+            self.assertIn("clevercsv.field_size_limit()", str(ctx.exception))
             self.assertRaises(TypeError, clevercsv.field_size_limit, None)
             self.assertRaises(TypeError, clevercsv.field_size_limit, 1, None)
         finally:
