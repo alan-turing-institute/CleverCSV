@@ -176,7 +176,7 @@ class ConsistencyDetector:
 
     @staticmethod
     def get_best_dialects(
-        scores: dict[SimpleDialect, ConsistencyScore]
+        scores: dict[SimpleDialect, ConsistencyScore],
     ) -> list[SimpleDialect]:
         """Identify the dialects with the highest consistency score"""
         Qscores = [score.Q for score in scores.values()]

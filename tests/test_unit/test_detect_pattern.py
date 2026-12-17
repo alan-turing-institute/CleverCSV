@@ -14,7 +14,6 @@ from clevercsv.dialect import SimpleDialect
 
 
 class PatternTestCase(unittest.TestCase):
-
     """
     Abstraction tests
     """

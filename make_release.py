@@ -4,7 +4,7 @@
 """
 Do-nothing script for making a release
 
-This idea comes from here: 
+This idea comes from here:
 https://blog.danslimmon.com/2019/07/15/do-nothing-scripting-the-key-to-gradual-automation/
 
 Author: Gertjan van den Burg

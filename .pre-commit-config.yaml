@@ -1,13 +1,13 @@
 # NOTE: Keep versions of tools in sync with Github Actions build.yml
 repos:
   - repo: https://github.com/psf/black
-    rev: 23.3.0
+    rev: 26.12.0
     hooks:
       - id: black
         language_version: python3
 
   - repo: https://github.com/pycqa/isort
-    rev: 5.12.0
+    rev: 9.0.2
     hooks:
       - id: isort
         name: isort (python)
@@ -18,8 +18,8 @@ repos:
         name: isort (pyi)
         types: [pyi]
 
-  - repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: "v0.0.261"
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: "v0.17.7"
     hooks:
       - id: ruff
         name: ruff (python)

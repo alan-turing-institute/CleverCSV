@@ -72,6 +72,12 @@ known_typing=["typing"]
 force_single_line=true
 lines_between_types=1
 
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
 [tool.ty.environment]
 root = [".", "tests/test_integration"]
 

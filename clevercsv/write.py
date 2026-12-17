@@ -10,14 +10,13 @@ Author: Gertjan van den Burg
 
 from __future__ import annotations
 
+import _csv
 import csv
 
 from collections.abc import Iterable
 
 from typing import TYPE_CHECKING
 from typing import Any
-
-import _csv
 
 if TYPE_CHECKING:
     from clevercsv._types import SupportsWrite

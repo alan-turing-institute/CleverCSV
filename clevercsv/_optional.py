@@ -2,7 +2,7 @@
 
 """Code for dealing with optional dependencies
 
-The functionality in this file is largely based on similar functionality in the 
+The functionality in this file is largely based on similar functionality in the
 Pandas library.
 
 Author: G.J.J van den Burg

@@ -8,14 +8,13 @@ Author: Gertjan van den Burg
 
 """
 
+import _csv
 import csv
 
 from collections.abc import Iterable
 from collections.abc import Iterator
 
 from typing import Any
-
-import _csv
 
 from . import field_size_limit
 from ._types import _DialectLike

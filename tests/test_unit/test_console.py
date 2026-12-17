@@ -247,8 +247,7 @@ df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapec
         tester = Tester(application)
         tester.test_command("code", [tmpfname])
 
-        expected = [
-            f"""\
+        expected = [f"""\
 
 # Code generated with CleverCSV version {__version__}
 
@@ -258,9 +257,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
     rows = list(reader)
 
-"""
-            for enc in (encoding, "WINDOWS-1252", "Windows-1252")
-        ]
+""" for enc in (encoding, "WINDOWS-1252", "Windows-1252")]
         try:
             output = tester.get_stdout()
             self.assertIn(output, expected)
@@ -281,8 +278,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
         tester = Tester(application)
         tester.test_command("code", [tmpfname])
 
-        expected = [
-            f"""\
+        expected = [f"""\
 
 # Code generated with CleverCSV version {__version__}
 
@@ -292,9 +288,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=",", quotechar="", escapechar="\\\\")
     rows = list(reader)
 
-"""
-            for enc in (encoding, "WINDOWS-1252", "Windows-1252")
-        ]
+""" for enc in (encoding, "WINDOWS-1252", "Windows-1252")]
         try:
             output = tester.get_stdout()
             self.assertIn(output, expected)

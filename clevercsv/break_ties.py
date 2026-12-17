@@ -7,7 +7,6 @@ Author: Gertjan van den Burg
 
 """
 
-
 from .cparser_util import parse_string
 from .dialect import SimpleDialect
 from .utils import pairwise

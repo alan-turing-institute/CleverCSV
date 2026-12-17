@@ -23,17 +23,17 @@ jobs:
       - name: Run black
         uses: psf/black@stable
         with:
-          version: "23.3.0"
+          version: "26.12.0"
 
       - name: Run isort
         uses: jamescurtin/isort-action@master
         with:
-          isortVersion: "5.12.0"
+          isortVersion: "9.0.2"
 
       - name: Run ruff
         uses: chartboost/ruff-action@v1
         with:
-          version: "v0.0.261"
+          version: "v0.17.7"
 
   type-check:
     name: Type checks for CleverCSV

@@ -19,7 +19,6 @@ T = TypeVar("T", str, tuple[str, bool])
 
 
 class ParserTestCase(unittest.TestCase):
-
     """
     Testing splitting on delimiter with or without quotes
     """

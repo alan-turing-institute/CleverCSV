@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import _csv
 import csv
 import os
 
@@ -10,8 +11,6 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import TypeVar
-
-import _csv
 
 from clevercsv.dialect import SimpleDialect
 

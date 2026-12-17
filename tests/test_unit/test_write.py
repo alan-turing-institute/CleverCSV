@@ -7,7 +7,6 @@ Author: Gertjan van den Burg
 
 """
 
-
 import csv
 import tempfile
 import unittest

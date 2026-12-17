@@ -6,6 +6,7 @@ Wrappers for some loading/saving functionality.
 Author: Gertjan van den Burg
 
 """
+
 from __future__ import annotations
 
 import os

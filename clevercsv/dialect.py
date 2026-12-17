@@ -8,13 +8,12 @@ Author: Gertjan van den Burg
 
 """
 
+import _csv
 import csv
 import functools
 import json
 
 from typing import Any
-
-import _csv
 
 excel = csv.excel
 excel_tab = csv.excel_tab

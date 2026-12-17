@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """
-This script should be opened within tmux and no other tmux sessions should be 
+This script should be opened within tmux and no other tmux sessions should be
 running.
 
 Author: Gertjan van den Burg
@@ -100,7 +100,7 @@ def get_escapechar_options(data, encoding, delim, quotechar):
     for u, v in pairwise(data):
         if not is_potential_escapechar(u, encoding):
             continue
-        if v in [delim, quotechar] and not u in [delim, quotechar]:
+        if v in [delim, quotechar] and u not in [delim, quotechar]:
             escapes.add(u)
     return escapes
 
@@ -172,7 +172,7 @@ class Asker(object):
                 break
             elif len(ans.strip()) > max_length:
                 print("Only length %i answers are allowed." % max_length)
-            elif (not options is None) and (not ans.rstrip("\n") in options):
+            elif (options is not None) and (ans.rstrip("\n") not in options):
                 print("Only these options are allowed: %r" % options)
             else:
                 self.dialect[key] = ans.rstrip("\n")
@@ -217,7 +217,7 @@ class Asker(object):
                 options=q_options,
                 highlight_char=hval,
             )
-            if not self.dialect["quotechar"] is None:
+            if self.dialect["quotechar"] is not None:
                 self.dialect["quotechar"] = {
                     "Q": '"',
                     "A": "'",
@@ -249,12 +249,12 @@ class Asker(object):
         if self.skip:
             return None
 
-        n_lines = sum((1 for l in io.StringIO(self.data)))
+        n_lines = sum((1 for _ in io.StringIO(self.data)))
         self.pane.send_keys("gg", enter=False, suppress_history=False)
         self.ask_question(
             "Where is the header?", "header_idx", max_length=max(1, n_lines)
         )
-        if not self.dialect["header_idx"] is None:
+        if self.dialect["header_idx"] is not None:
             self.dialect["header_idx"] = int(self.dialect["header_idx"])
         if self.skip:
             return None
@@ -289,7 +289,7 @@ class Asker(object):
         elif self.opened_vim:
             self.close_vim()
         self.pane.clear()
-        if clean and not self.decompressed_file is None:
+        if clean and self.decompressed_file is not None:
             os.unlink(self.decompressed_file)
 
     def close_vim(self):
@@ -314,7 +314,7 @@ def annotate_file(filename, name, tmux_pane):
     asker = Asker(filename, tmux_pane)
     res = asker.process()
     out = {"filename": name + ".csv", "status": "ok"}
-    if not asker.note is None:
+    if asker.note is not None:
         out["note"] = asker.note
 
     if res is None:
