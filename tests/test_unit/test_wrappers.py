@@ -12,14 +12,11 @@ import tempfile
 import types
 import unittest
 
+from collections.abc import Iterable
 from pathlib import Path
 from unittest.mock import patch
 
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Union
 
 import pandas as pd
 
@@ -89,7 +86,7 @@ class WrappersTestCase(unittest.TestCase):
             self.assertEqual(list(Path(tmp).iterdir()), [path])
 
     def _df_test(
-        self, table: List[List[Any]], dialect: SimpleDialect, **kwargs: Any
+        self, table: list[list[Any]], dialect: SimpleDialect, **kwargs: Any
     ) -> None:
         tmpfd, tmpfname = tempfile.mkstemp(prefix="ccsv_", suffix=".csv")
         tmpid = os.fdopen(tmpfd, "w", encoding=kwargs.get("encoding"))
@@ -139,7 +136,7 @@ class WrappersTestCase(unittest.TestCase):
             os.unlink(tmpfname)
 
     def _read_test_rows(
-        self, rows: List[str], expected: List[List[str]]
+        self, rows: list[str], expected: list[list[str]]
     ) -> None:
         contents = "\n".join(rows)
         tmpfd, tmpfname = tempfile.mkstemp(prefix="ccsv_", suffix=".csv")
@@ -153,7 +150,7 @@ class WrappersTestCase(unittest.TestCase):
             os.unlink(tmpfname)
 
     def _stream_test_rows(
-        self, rows: Iterable[str], expected: List[List[str]]
+        self, rows: Iterable[str], expected: list[list[str]]
     ) -> None:
         contents = "\n".join(rows)
         tmpfd, tmpfname = tempfile.mkstemp(prefix="ccsv_", suffix=".csv")
@@ -169,7 +166,7 @@ class WrappersTestCase(unittest.TestCase):
             os.unlink(tmpfname)
 
     def test_read_dataframe(self) -> None:
-        table: List[List[Any]]
+        table: list[list[Any]]
 
         table = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
@@ -196,13 +193,17 @@ class WrappersTestCase(unittest.TestCase):
         with self.subTest(name="simple_nchar"):
             self._df_test(table, dialect, num_char=10)
 
-        table = [["Ä", "Ð", "Ç"], [1, 2, 3], [4, 5, 6]]
+        table = [
+            ["Über", "Größe", "Straße"],
+            ["München", "Köln", "Zürich"],
+            ["Düsseldorf", "Nürnberg", "Lübeck"],
+        ]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
         with self.subTest(name="simple_encoding"):
             self._df_test(table, dialect, num_char=10, encoding="latin1")
 
     def test_read_table(self) -> None:
-        table: List[List[Any]]
+        table: list[list[Any]]
 
         table = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
@@ -239,7 +240,7 @@ class WrappersTestCase(unittest.TestCase):
                 self._read_test_rows(rows, exp)
 
     def test_stream_table(self) -> None:
-        table: List[List[Any]]
+        table: list[list[Any]]
 
         table = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
@@ -291,7 +292,7 @@ class WrappersTestCase(unittest.TestCase):
             os.unlink(tmpfname)
 
     def test_write_table(self) -> None:
-        table: List[List[Union[str, int]]] = [
+        table: list[list[str | int]] = [
             ["A", "B,C", "D"],
             [1, 2, 3],
             [4, 5, 6],
@@ -325,7 +326,7 @@ class WrappersTestCase(unittest.TestCase):
             self._write_test_table(table, exp, encoding="cp1252")
 
     def _write_test_dicts(
-        self, items: Iterable[Dict[str, Any]], expected: str, **kwargs: Any
+        self, items: Iterable[dict[str, Any]], expected: str, **kwargs: Any
     ) -> None:
         tmpfd, tmpfname = tempfile.mkstemp(prefix="ccsv_", suffix=".csv")
         wrappers.write_dicts(items, tmpfname, **kwargs)

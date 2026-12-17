@@ -16,10 +16,6 @@ import time
 import warnings
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import chardet
 import termcolor
@@ -78,7 +74,7 @@ def log_runtime(name: str, runtime: float, partial: bool) -> None:
 
 
 def worker(
-    args: List[Any], return_dict: Dict[str, Any], **kwargs: Any
+    args: list[Any], return_dict: dict[str, Any], **kwargs: Any
 ) -> None:
     det = clevercsv.Detector()
     filename, encoding, partial = args
@@ -98,8 +94,8 @@ def worker(
 
 
 def run_with_timeout(
-    args: Tuple[Any, ...], kwargs: Dict[str, Any], limit: Optional[int]
-) -> Tuple[Optional[SimpleDialect], bool, Optional[str], float]:
+    args: tuple[Any, ...], kwargs: dict[str, Any], limit: int | None
+) -> tuple[SimpleDialect | None, bool, str | None, float]:
     manager = multiprocessing.Manager()
     return_dict = manager.dict()
     p = multiprocessing.Process(
@@ -121,7 +117,7 @@ def run_with_timeout(
 def run_test(
     name: str,
     gz_filename: str,
-    annotation: Dict[str, Any],
+    annotation: dict[str, Any],
     verbose: int = 1,
     partial: bool = False,
 ) -> None:
@@ -154,7 +150,7 @@ def run_test(
     log_runtime(name, runtime, partial)
 
 
-def load_test_cases() -> List[Tuple[str, str, Dict[str, Any]]]:
+def load_test_cases() -> list[tuple[str, str, dict[str, Any]]]:
     cases = []
     for f in sorted(os.listdir(TEST_FILES)):
         base = f[: -len(".csv.gz")]

@@ -7,8 +7,6 @@ Author: Gertjan van den Burg
 
 """
 
-from typing import List
-from typing import Optional
 
 from .cparser_util import parse_string
 from .dialect import SimpleDialect
@@ -16,8 +14,8 @@ from .utils import pairwise
 
 
 def tie_breaker(
-    data: str, dialects: List[SimpleDialect]
-) -> Optional[SimpleDialect]:
+    data: str, dialects: list[SimpleDialect]
+) -> SimpleDialect | None:
     """
     Break ties between dialects.
 
@@ -48,8 +46,8 @@ def tie_breaker(
 
 
 def reduce_pairwise(
-    data: str, dialects: List[SimpleDialect]
-) -> Optional[List[SimpleDialect]]:
+    data: str, dialects: list[SimpleDialect]
+) -> list[SimpleDialect] | None:
     """Reduce the set of dialects by breaking pairwise ties
 
     Parameters
@@ -108,7 +106,7 @@ def _dialects_only_differ_in_field(
 
 def break_ties_two(
     data: str, A: SimpleDialect, B: SimpleDialect
-) -> Optional[SimpleDialect]:
+) -> SimpleDialect | None:
     """Break ties between two dialects.
 
     This function breaks ties between two dialects that give the same score. We
@@ -256,7 +254,7 @@ def break_ties_two(
 
 def break_ties_three(
     data: str, A: SimpleDialect, B: SimpleDialect, C: SimpleDialect
-) -> Optional[SimpleDialect]:
+) -> SimpleDialect | None:
     """Break ties between three dialects.
 
     If the delimiters and the escape characters are all equal, then we look for
@@ -364,8 +362,8 @@ def break_ties_three(
 
 
 def break_ties_four(
-    data: str, dialects: List[SimpleDialect]
-) -> Optional[SimpleDialect]:
+    data: str, dialects: list[SimpleDialect]
+) -> SimpleDialect | None:
     """Break ties between four dialects.
 
     This function works by breaking the ties between pairs of dialects that

@@ -13,7 +13,6 @@ import tempfile
 import unittest
 
 from typing import Any
-from typing import Dict
 
 import clevercsv
 
@@ -62,7 +61,7 @@ class DictTestCase(unittest.TestCase):
         with tempfile.TemporaryFile("w+", newline="") as fp:
             writer = clevercsv.DictWriter(fp, fieldnames=["f1", "f2", "f3"])
             # Of special note is the non-string key (CPython issue 19449)
-            content: Dict[Any, Any] = {"f4": 10, "f2": "spam", 1: "abc"}
+            content: dict[Any, Any] = {"f4": 10, "f2": "spam", 1: "abc"}
             with self.assertRaises(ValueError) as cx:
                 writer.writerow(content)
             exception = str(cx.exception)

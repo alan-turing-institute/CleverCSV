@@ -9,10 +9,7 @@ Author: Gertjan van den Burg
 
 import json
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Pattern
+from re import Pattern
 
 from ._regexes import DEFAULT_TYPE_REGEXES
 from .cparser_util import parse_string
@@ -24,7 +21,7 @@ DEFAULT_EPS_TYPE: float = 1e-10
 class TypeDetector:
     def __init__(
         self,
-        patterns: Optional[Dict[str, Pattern[str]]] = None,
+        patterns: dict[str, Pattern[str]] | None = None,
         strip_whitespace: bool = True,
     ) -> None:
         self.patterns = patterns or DEFAULT_TYPE_REGEXES.copy()
@@ -50,13 +47,13 @@ class TypeDetector:
             ("json", self.is_json_obj),
         ]
 
-    def list_known_types(self) -> List[str]:
+    def list_known_types(self) -> list[str]:
         return [tt[0] for tt in self._type_tests]
 
     def is_known_type(self, cell: str, is_quoted: bool = False) -> bool:
         return self.detect_type(cell, is_quoted=is_quoted) is not None
 
-    def detect_type(self, cell: str, is_quoted: bool = False) -> Optional[str]:
+    def detect_type(self, cell: str, is_quoted: bool = False) -> str | None:
         cell = cell.strip() if self.strip_whitespace else cell
         for name, func in self._type_tests:
             if func(cell, is_quoted=is_quoted):

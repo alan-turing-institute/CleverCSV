@@ -12,8 +12,9 @@ import csv
 import tempfile
 import unittest
 
+from collections.abc import Iterable
+
 from typing import Any
-from typing import Iterable
 
 import clevercsv
 
@@ -95,6 +96,20 @@ class WriterTestCase(unittest.TestCase):
             "a,1,|p,q|",
             dialect=SimpleDialect(delimiter=",", quotechar="|", escapechar=""),
         )
+
+    def test_write_no_quotechar_does_not_escape_quote(self) -> None:
+        # A dialect without a quote character must not escape '"'
+        dialect = SimpleDialect(delimiter=",", quotechar="", escapechar="\\")
+        self._write_test(['a"b', "p,q"], 'a"b,p\\,q', dialect=dialect)
+        with tempfile.TemporaryFile("w+", newline="", prefix="ccsv_") as fp:
+            clevercsv.writer(fp, dialect=dialect).writerow(['a"b', "p,q"])
+            fp.seek(0)
+            rows = list(clevercsv.reader(fp, dialect=dialect))
+        self.assertEqual(rows, [['a"b', "p,q"]])
+
+        # Without an escape character, writing '"' must not raise an error
+        no_escape = SimpleDialect(delimiter=",", quotechar="", escapechar="")
+        self._write_test(['a"b', "pq"], 'a"b,pq', dialect=no_escape)
 
     def test_write_csv_dialect(self) -> None:
         self._write_test(

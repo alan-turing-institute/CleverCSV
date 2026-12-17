@@ -267,7 +267,9 @@ static int parse_grow_buff(ParserObj *self)
 static int parse_add_char(ParserObj *self, Py_UCS4 c)
 {
 	if (self->field_len >= self->field_limit) {
-		PyErr_Format(_cparserstate_global->error_obj, "field larger than field limit (%ld)",
+		PyErr_Format(
+				_cparserstate_global->error_obj,
+				"field larger than field limit (%ld). Use clevercsv.field_size_limit() to increase the limit.",
 				self->field_limit);
 		return -1;
 	}

@@ -5,21 +5,14 @@ authors = [
 ]
 description = "A Python package for handling messy CSV files"
 readme = "README.md"
-requires-python = ">=3.9.0"
+requires-python = ">=3.10.0"
 keywords = ["csv"]
-license = {text = "MIT"}
+license = "MIT"
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
-    "License :: OSI Approved :: MIT License",
 ]
 dependencies = [
     "chardet>=3.0",
@@ -49,7 +42,7 @@ dev = [
     "clevercsv[test]",
     "pytest>=2.6",
     "termcolor",
-    "mypy",
+    "ty>=1.0.0",
     "setuptools",
     "build",
 ]
@@ -66,7 +59,7 @@ documentation = "https://clevercsv.readthedocs.io/en/latest/"
 changelog = "https://github.com/alan-turing-institute/CleverCSV/blob/master/CHANGELOG.md"
 
 [build-system]
-requires = ["setuptools>=74.1.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [tool.black]
@@ -79,34 +72,23 @@ known_typing=["typing"]
 force_single_line=true
 lines_between_types=1
 
-[tool.ruff]
-# Exclude stubs directory for now
-exclude = ["stubs"]
+[tool.ty.environment]
+root = [".", "tests/test_integration"]
 
-[tool.mypy]
-python_version = 3.10
-warn_unused_configs = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-strict_equality = true
-strict_concatenate = true
-check_untyped_defs = true
-disallow_subclassing_any = true
-disallow_untyped_decorators = true
-disallow_any_generics = true
-disallow_untyped_calls = true
-disallow_incomplete_defs = true
-disallow_untyped_defs = false
+[tool.ty.src]
+include = ["clevercsv", "tests"]
 
-[[tool.mypy.overrides]]
-packages = ["stubs", "clevercsv"]
-disallow_incomplete_defs = true
+[tool.ty.analysis]
+allowed-unresolved-imports = ["pythonfuzz.*"]
+
+[tool.ty.rules]
+missing-type-argument = "error"
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.packages.find]
-exclude = ["tests*", "*.tests*"]
+include = ["clevercsv*"]
 
 [tool.setuptools.package-data]
 clevercsv = ["py.typed"]

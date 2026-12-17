@@ -12,8 +12,6 @@ import unittest
 from pathlib import Path
 
 from typing import Any
-from typing import Dict
-from typing import List
 
 from clevercsv.cabstraction import c_merge_with_quotechar
 from clevercsv.detect_pattern import base_abstraction
@@ -33,7 +31,7 @@ class AbstractionTestCase(unittest.TestCase):
             self._cases = self._load_cases(testcases_file)
 
     @staticmethod
-    def _load_cases(filename: Path) -> List[Dict[str, Any]]:
+    def _load_cases(filename: Path) -> list[dict[str, Any]]:
         cases = []
         with gzip.open(filename, "rt", newline="", encoding="utf-8") as fp:
             for line in fp:

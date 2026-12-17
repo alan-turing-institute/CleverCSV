@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from typing import Dict
-from typing import List
-from typing import Pattern
+from re import Pattern
 
 import regex
 
@@ -170,7 +168,7 @@ PATTERN_DATE: Pattern[str] = regex.compile(
 
 # Used this site: https://unicode-search.net/unicode-namesearch.pl
 # Specials allowed in unicode_alphanum regex if is_quoted = False
-SPECIALS_ALLOWED: List[str] = [
+SPECIALS_ALLOWED: list[str] = [
     "-",
     "_",
     # Periods
@@ -227,7 +225,7 @@ SPECIALS_ALLOWED: List[str] = [
 ]
 
 # Additional specials allowed in unicode_alphanum_quoted regex
-QUOTED_SPECIALS_ALLOWED: List[str] = [
+QUOTED_SPECIALS_ALLOWED: list[str] = [
     ",",
     "\u060C",
     "\u1363",
@@ -286,7 +284,7 @@ PATTERN_UNIX_PATH: Pattern[str] = regex.compile(
 # Map of regular expresions for type detection #
 ################################################
 
-DEFAULT_TYPE_REGEXES: Dict[str, Pattern[str]] = {
+DEFAULT_TYPE_REGEXES: dict[str, Pattern[str]] = {
     "number_1": PATTERN_NUMBER_1,
     "number_2": PATTERN_NUMBER_2,
     "number_3": PATTERN_NUMBER_3,

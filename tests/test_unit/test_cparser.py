@@ -11,13 +11,11 @@ import io
 import unittest
 
 from typing import Any
-from typing import List
-from typing import Tuple
 from typing import TypeVar
 
 from clevercsv.cparser_util import parse_data
 
-T = TypeVar("T", str, Tuple[str, bool])
+T = TypeVar("T", str, tuple[str, bool])
 
 
 class ParserTestCase(unittest.TestCase):
@@ -27,7 +25,7 @@ class ParserTestCase(unittest.TestCase):
     """
 
     def _parse_test(
-        self, string: str, expect: List[List[T]], **kwargs: Any
+        self, string: str, expect: list[list[T]], **kwargs: Any
     ) -> None:
         buf = io.StringIO(string, newline="")
         result = list(parse_data(buf, **kwargs))

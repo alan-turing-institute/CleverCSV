@@ -11,19 +11,18 @@ import csv
 import json
 import unittest
 
+from collections.abc import Iterable
+from collections.abc import Iterator
 from io import StringIO
 
 from typing import Any
-from typing import Iterable
-from typing import Iterator
-from typing import List
 
 import clevercsv
 
 
 class ReaderTestCase(unittest.TestCase):
     def _read_test(
-        self, input: Iterable[str], expect: List[List[str]], **kwargs: Any
+        self, input: Iterable[str], expect: list[list[str]], **kwargs: Any
     ) -> None:
         reader = clevercsv.reader(input, **kwargs)
         result = list(reader)
@@ -83,7 +82,9 @@ class ReaderTestCase(unittest.TestCase):
             self._read_test([bigline], [[bigstring, bigstring]])
             self.assertEqual(clevercsv.field_size_limit(), size)
             clevercsv.field_size_limit(size=-1)
-            self.assertRaises(clevercsv.Error, self._read_test, [bigline], [])
+            with self.assertRaises(clevercsv.Error) as ctx:
+                self._read_test([bigline], [])
+            self.assertIn("clevercsv.field_size_limit()", str(ctx.exception))
             self.assertRaises(TypeError, clevercsv.field_size_limit, None)
             self.assertRaises(TypeError, clevercsv.field_size_limit, 1, None)
         finally:

@@ -10,11 +10,10 @@ Author: Gertjan van den Burg
 
 import csv
 
+from collections.abc import Iterable
+from collections.abc import Iterator
+
 from typing import Any
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
 
 from . import field_size_limit
 from ._types import _DialectLike
@@ -35,7 +34,7 @@ class reader:
         self.original_dialect = dialect
         self._dialect = self._make_simple_dialect(dialect, **fmtparams)
         self.line_num: int = 0
-        self.parser_gen: Optional[Parser] = None
+        self.parser_gen: Parser[list[str]] | None = None
 
     @property
     def dialect(self) -> csv.Dialect:
@@ -58,7 +57,7 @@ class reader:
         sd.validate()
         return sd
 
-    def __iter__(self) -> Iterator[List[str]]:
+    def __iter__(self) -> Iterator[list[str]]:
         self.parser_gen = Parser(
             self.csvfile,
             delimiter=self._dialect.delimiter,
@@ -69,7 +68,7 @@ class reader:
         )
         return self
 
-    def __next__(self) -> List[str]:
+    def __next__(self) -> list[str]:
         if self.parser_gen is None:
             self.__iter__()
         assert self.parser_gen is not None

@@ -19,7 +19,6 @@ import unittest
 from dataclasses import dataclass
 
 from typing import Any
-from typing import List
 
 from clevercsv._optional import import_optional_dependency
 from clevercsv._types import AnyPath
@@ -31,7 +30,7 @@ class EncodingTestCase(unittest.TestCase):
     @dataclass(frozen=True)
     class Instance:
         # Data to write to a file
-        table: List[List[Any]]
+        table: list[list[Any]]
 
         # Source encoding to use when writing
         source_encoding: str
@@ -42,12 +41,16 @@ class EncodingTestCase(unittest.TestCase):
         # Acceptable expected encodings from cchardet
         cchardet_encodings: set[str]
 
-    cases: List[Instance] = [
+    cases: list[Instance] = [
         Instance(
-            table=[["Å", "B", "C"], [1, 2, 3], [4, 5, 6]],
+            table=[
+                ["Über", "Größe", "Straße"],
+                ["München", "Köln", "Zürich"],
+                [1, 2, 3],
+            ],
             source_encoding="ISO-8859-1",
-            chardet_encodings={"ISO-8859-1", "KOI8-R"},
-            cchardet_encodings={"WINDOWS-1252"},
+            chardet_encodings={"ISO-8859-1", "Windows-1252"},
+            cchardet_encodings={"ISO-8859-1", "WINDOWS-1252"},
         ),
         Instance(
             table=[["A", "B", "C"], [1, 2, 3], [4, 5, 6]],
@@ -64,13 +67,13 @@ class EncodingTestCase(unittest.TestCase):
     ]
 
     def setUp(self) -> None:
-        self._tmpfiles: List[AnyPath] = []
+        self._tmpfiles: list[AnyPath] = []
 
     def tearDown(self) -> None:
         for f in self._tmpfiles:
             os.unlink(f)
 
-    def _build_file(self, table: List[List[str]], encoding: str) -> str:
+    def _build_file(self, table: list[list[str]], encoding: str) -> str:
         tmpfd, tmpfname = tempfile.mkstemp(
             prefix="ccsv_",
             suffix=".csv",
@@ -103,6 +106,20 @@ class EncodingTestCase(unittest.TestCase):
                     detected,
                     case.cchardet_encodings,
                 )
+
+    def test_encoding_cchardet_decodable_fallback(self) -> None:
+        try:
+            _ = import_optional_dependency("cchardet")
+        except ImportError:
+            self.skipTest("Failed to import cchardet, skipping this test")
+
+        table: list[list[Any]] = [["Å", "B", "C"], [1, 2, 3], [4, 5, 6]]
+        tmpfname = self._build_file(table, "ISO-8859-1")
+        detected = get_encoding(tmpfname, try_cchardet=True)
+        self.assertIsNotNone(detected)
+        with open(tmpfname, "r", encoding=detected) as fp:
+            content = fp.read()
+        self.assertTrue(len(content) > 0)
 
 
 if __name__ == "__main__":

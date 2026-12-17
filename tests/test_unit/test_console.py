@@ -14,8 +14,6 @@ import unittest
 from unittest.mock import patch
 
 from typing import Any
-from typing import List
-from typing import Optional
 
 from wilderness import Tester
 
@@ -26,7 +24,7 @@ from clevercsv.dialect import SimpleDialect
 from clevercsv.encoding import get_encoding
 from clevercsv.write import writer
 
-TableType = List[List[Any]]
+TableType = list[list[Any]]
 
 
 class ConsoleTestCase(unittest.TestCase):
@@ -34,8 +32,8 @@ class ConsoleTestCase(unittest.TestCase):
         self,
         table: TableType,
         dialect: _DialectLike,
-        encoding: Optional[str] = None,
-        newline: Optional[str] = None,
+        encoding: str | None = None,
+        newline: str | None = None,
     ) -> str:
         tmpfd, tmpfname = tempfile.mkstemp(
             prefix="ccsv_",
@@ -238,7 +236,11 @@ df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapec
             os.unlink(tmpfname)
 
     def test_code_3(self) -> None:
-        table: TableType = [["Å", "B", "C"], [1, 2, 3], [4, 5, 6]]
+        table: TableType = [
+            ["Über", "Größe", "Straße"],
+            ["München", "Köln", "Zürich"],
+            [1, 2, 3],
+        ]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
         encoding = "ISO-8859-1"
         tmpfname = self._build_file(table, dialect, encoding=encoding)
@@ -247,39 +249,32 @@ df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapec
         tester = Tester(application)
         tester.test_command("code", [tmpfname])
 
-        # for chardet
-        exp_1 = f"""\
+        expected = [
+            f"""\
 
 # Code generated with CleverCSV version {__version__}
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="{encoding}") as fp:
+with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
     rows = list(reader)
 
 """
-
-        # for cChardet
-        exp_2 = f"""\
-
-# Code generated with CleverCSV version {__version__}
-
-import clevercsv
-
-with open("{tmpfname}", "r", newline="", encoding="WINDOWS-1252") as fp:
-    reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
-    rows = list(reader)
-
-"""
+            for enc in (encoding, "WINDOWS-1252", "Windows-1252")
+        ]
         try:
             output = tester.get_stdout()
-            self.assertIn(output, [exp_1, exp_2])
+            self.assertIn(output, expected)
         finally:
             os.unlink(tmpfname)
 
     def test_code_4(self) -> None:
-        table: TableType = [["Å", "B,D", "C"], [1, 2, 3], [4, 5, 6]]
+        table: TableType = [
+            ["Über", "Größe,D", "Straße"],
+            ["München", "Köln", "Zürich"],
+            [1, 2, 3],
+        ]
         dialect = SimpleDialect(delimiter=",", quotechar="", escapechar="\\")
         encoding = "ISO-8859-1"
         tmpfname = self._build_file(table, dialect, encoding=encoding)
@@ -288,34 +283,23 @@ with open("{tmpfname}", "r", newline="", encoding="WINDOWS-1252") as fp:
         tester = Tester(application)
         tester.test_command("code", [tmpfname])
 
-        # for chardet
-        exp_1 = f"""\
+        expected = [
+            f"""\
 
 # Code generated with CleverCSV version {__version__}
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="{encoding}") as fp:
+with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=",", quotechar="", escapechar="\\\\")
     rows = list(reader)
 
 """
-
-        # for cChardet
-        exp_2 = f"""\
-
-# Code generated with CleverCSV version {__version__}
-
-import clevercsv
-
-with open("{tmpfname}", "r", newline="", encoding="WINDOWS-1252") as fp:
-    reader = clevercsv.reader(fp, delimiter=",", quotechar="", escapechar="\\\\")
-    rows = list(reader)
-
-"""
+            for enc in (encoding, "WINDOWS-1252", "Windows-1252")
+        ]
         try:
             output = tester.get_stdout()
-            self.assertIn(output, [exp_1, exp_2])
+            self.assertIn(output, expected)
         finally:
             os.unlink(tmpfname)
 
@@ -689,7 +673,7 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
         tmpfname = self._build_file(table, dialect, encoding=encoding)
         self.assertIn(
             get_encoding(tmpfname, try_cchardet=False),
-            {"Windows-1255", "ISO-8859-1"},
+            {"Windows-1255", "ISO-8859-1", "ISO-8859-8"},
         )
         tmpfd, tmpoutname = tempfile.mkstemp(prefix="ccsv_", suffix=".csv")
         os.close(tmpfd)

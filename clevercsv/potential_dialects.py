@@ -11,11 +11,7 @@ import codecs
 import itertools
 import unicodedata
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
+from collections.abc import Iterable
 
 from ._regexes import PATTERN_URL
 from .dialect import SimpleDialect
@@ -26,9 +22,9 @@ from .utils import pairwise
 def get_dialects(
     data: str,
     encoding: str = "UTF-8",
-    delimiters: Optional[List[str]] = None,
+    delimiters: list[str] | None = None,
     test_masked_by_quotes: bool = False,
-) -> List[SimpleDialect]:
+) -> list[SimpleDialect]:
     """Return the possible dialects for the given data.
 
     We consider as escape characters those characters for which
@@ -76,7 +72,7 @@ def get_dialects(
     for delim, quotechar in itertools.product(delims, quotechars):
         escapechars[(delim, quotechar)] = set([""])
 
-    is_escapechar_cache: Dict[str, bool] = {}
+    is_escapechar_cache: dict[str, bool] = {}
 
     # escapechars are those that precede a delimiter or quotechar
     for u, v in pairwise(data):
@@ -133,10 +129,10 @@ def filter_urls(data: str) -> str:
 def get_delimiters(
     data: str,
     encoding: str,
-    delimiters: Optional[List[str]] = None,
-    block_cat: Optional[List[str]] = None,
-    block_char: Optional[List[str]] = None,
-) -> Set[str]:
+    delimiters: list[str] | None = None,
+    block_cat: list[str] | None = None,
+    block_char: list[str] | None = None,
+) -> set[str]:
     """Get potential delimiters
 
     The set of potential delimiters is constructed as follows. For each unique
@@ -212,8 +208,8 @@ def get_delimiters(
 
 
 def get_quotechars(
-    data: str, quote_chars: Optional[Iterable[str]] = None
-) -> Set[str]:
+    data: str, quote_chars: Iterable[str] | None = None
+) -> set[str]:
     """Get potential quote characters
 
     Quote characters are those that occur in the ``quote_chars`` set and are
