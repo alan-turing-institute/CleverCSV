@@ -91,12 +91,21 @@ class SimpleDialect:
     @classmethod
     def from_csv_dialect(
         cls: type["SimpleDialect"],
-        d: _csv.Dialect | csv.Dialect,
+        d: _csv.Dialect | csv.Dialect | type[csv.Dialect],
     ) -> "SimpleDialect":
-        delimiter = "" if d.delimiter is None else d.delimiter
-        quotechar = "" if d.quoting == csv.QUOTE_NONE else d.quotechar
-        escapechar = "" if d.escapechar is None else d.escapechar
-        return cls(delimiter, quotechar, escapechar, strict=d.strict)
+        d_delimiter = getattr(d, "delimiter", None)
+        d_quoting = getattr(d, "quoting", csv.QUOTE_MINIMAL)
+        d_quotechar = getattr(d, "quotechar", None)
+        d_escapechar = getattr(d, "escapechar", None)
+        d_strict = getattr(d, "strict", False)
+        delimiter = "" if d_delimiter is None else d_delimiter
+        quotechar = (
+            ""
+            if d_quoting == csv.QUOTE_NONE or d_quotechar is None
+            else d_quotechar
+        )
+        escapechar = "" if d_escapechar is None else d_escapechar
+        return cls(delimiter, quotechar, escapechar, strict=d_strict)
 
     def to_csv_dialect(self) -> csv.Dialect:
         class dialect(csv.Dialect):

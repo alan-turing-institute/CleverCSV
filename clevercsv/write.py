@@ -58,11 +58,11 @@ class writer:
         d: _DialectLike = ""
         if isinstance(dialect, str):
             d = _csv.get_dialect(dialect)
-        elif isinstance(dialect, _csv.Dialect):
+        elif isinstance(dialect, (_csv.Dialect, csv.Dialect)):
             d = dialect
         elif isinstance(dialect, SimpleDialect):
             d = dialect.to_csv_dialect()
-        elif dialect in [csv.excel, csv.excel_tab, csv.unix_dialect]:
+        elif isinstance(dialect, type) and issubclass(dialect, csv.Dialect):
             d = dialect
         else:
             raise ValueError(f"Unknown dialect type: {dialect}")
