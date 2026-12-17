@@ -61,7 +61,7 @@ pytest: venv ## Run unit tests with PyTest
 	source $(VENV_DIR)/bin/activate && pytest -ra -m 'not network'
 
 ty: venv ## Run type checks
-	source $(VENV_DIR)/bin/activate && ty check
+	source $(VENV_DIR)/bin/activate && ty check --error-on-warning
 
 integration: venv ## Run integration tests
 	source $(VENV_DIR)/bin/activate && python ./tests/test_integration/test_dialect_detection.py -v
