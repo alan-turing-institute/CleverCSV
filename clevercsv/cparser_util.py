@@ -48,9 +48,9 @@ def field_size_limit(*args: Any, **kwargs: Any) -> int:
 
 def _parse_data(
     data: Iterable[str],
-    delimiter: str,
-    quotechar: str,
-    escapechar: str,
+    delimiter: Optional[str],
+    quotechar: Optional[str],
+    escapechar: Optional[str],
     strict: bool,
     return_quoted: bool = False,
 ) -> Iterator[Union[List[str], List[Tuple[str, bool]]]]:

@@ -16,27 +16,27 @@ def field_size_limit(*args: Any, **kwargs: Any) -> int: ...
 @overload
 def _parse_data(
     data: Iterable[str],
-    delimiter: str,
-    quotechar: str,
-    escapechar: str,
+    delimiter: Optional[str],
+    quotechar: Optional[str],
+    escapechar: Optional[str],
     strict: bool,
     return_quoted: Literal[False] = ...,
 ) -> Iterator[List[str]]: ...
 @overload
 def _parse_data(
     data: Iterable[str],
-    delimiter: str,
-    quotechar: str,
-    escapechar: str,
+    delimiter: Optional[str],
+    quotechar: Optional[str],
+    escapechar: Optional[str],
     strict: bool,
     return_quoted: Literal[True],
 ) -> Iterator[List[Tuple[str, bool]]]: ...
 @overload
 def _parse_data(
     data: Iterable[str],
-    delimiter: str,
-    quotechar: str,
-    escapechar: str,
+    delimiter: Optional[str],
+    quotechar: Optional[str],
+    escapechar: Optional[str],
     strict: bool,
     return_quoted: bool = ...,
 ) -> Iterator[Union[List[str], List[Tuple[str, bool]]]]: ...

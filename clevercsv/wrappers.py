@@ -442,13 +442,13 @@ def write_table(
         When the length of the rows is not constant.
 
     """
-    if not table:
-        return
-
     if transpose:
         list_table = list(map(list, zip(*table)))
     else:
         list_table = list(map(list, table))
+
+    if not list_table:
+        return
 
     if len(set(map(len, list_table))) > 1:
         raise ValueError("Table doesn't have constant row length.")
@@ -490,9 +490,6 @@ def write_dicts(
         `locale.getpreferredencoding()`.
 
     """
-    if not items:
-        return
-
     iterator = iter(items)
     try:
         first = next(iterator)

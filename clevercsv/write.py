@@ -46,14 +46,14 @@ class writer:
         **fmtparams: Any,
     ) -> None:
         self.original_dialect = dialect
-        self.dialect: type[_csv.Dialect] = self._make_python_dialect(
+        self.dialect: type[csv.Dialect] = self._make_python_dialect(
             dialect, **fmtparams
         )
         self._writer = _csv.writer(csvfile, dialect=self.dialect)
 
     def _make_python_dialect(
         self, dialect: _DialectLike, **fmtparams: Any
-    ) -> type[_csv.Dialect]:
+    ) -> type[csv.Dialect]:
         d: _DialectLike = ""
         if isinstance(dialect, str):
             d = _csv.get_dialect(dialect)

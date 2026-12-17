@@ -1,6 +1,8 @@
 import unittest
 
 import clevercsv
+import clevercsv.cabstraction
+import clevercsv.cparser
 
 
 class CNamingTestCase(unittest.TestCase):

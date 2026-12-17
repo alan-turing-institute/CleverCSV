@@ -18,6 +18,7 @@ from typing import Callable
 from typing import Iterable
 from typing import List
 from typing import Optional
+from typing import Sequence
 from typing import Tuple
 
 import regex
@@ -62,7 +63,9 @@ def detect_dialect_normal(
             return None
 
     form_and_dialect: List[
-        Tuple[int, Callable[[List[str], SimpleDialect], bool], SimpleDialect]
+        Tuple[
+            int, Callable[[Sequence[str], SimpleDialect], bool], SimpleDialect
+        ]
     ] = []
 
     for delim in delimiters:
@@ -163,7 +166,7 @@ def strip_trailing_crnl(data: str) -> str:
     return data
 
 
-def every_row_has_delim(rows: List[str], dialect: SimpleDialect) -> bool:
+def every_row_has_delim(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     assert dialect.delimiter is not None
     for row in rows:
         if not has_delimiter(row, dialect.delimiter):
@@ -172,7 +175,7 @@ def every_row_has_delim(rows: List[str], dialect: SimpleDialect) -> bool:
 
 
 def every_row_has_delim_and_is_the_same_length(
-    rows: List[str], dialect: SimpleDialect
+    rows: Sequence[str], dialect: SimpleDialect
 ) -> bool:
     assert dialect.delimiter is not None
     if len(rows) == 0:
@@ -230,7 +233,7 @@ def split_row(row: str, dialect: SimpleDialect) -> List[str]:
     return cells
 
 
-def is_form_1(rows: List[str], dialect: SimpleDialect) -> bool:
+def is_form_1(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     # All cells quoted, quoted empty allowed, no nested quotes, more than one
     # column
     assert dialect.quotechar is not None
@@ -258,7 +261,7 @@ def is_form_1(rows: List[str], dialect: SimpleDialect) -> bool:
     return True
 
 
-def is_form_2(rows: List[str], dialect: SimpleDialect) -> bool:
+def is_form_2(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     # All unquoted, empty allowed, all elementary
     if not every_row_has_delim_and_is_the_same_length(rows, dialect):
         return False
@@ -280,7 +283,7 @@ def is_form_2(rows: List[str], dialect: SimpleDialect) -> bool:
     return True
 
 
-def is_form_3(rows: List[str], dialect: SimpleDialect) -> bool:
+def is_form_3(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     # some quoted, some not quoted, no empty, no nested quotes
     assert dialect.quotechar is not None
 
@@ -313,7 +316,7 @@ def is_form_3(rows: List[str], dialect: SimpleDialect) -> bool:
     return True
 
 
-def is_form_4(rows: List[str], dialect: SimpleDialect) -> bool:
+def is_form_4(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     # no delim, single column (either entirely quoted or entirely unquoted)
     assert dialect.quotechar is not None
 
@@ -338,7 +341,7 @@ def is_form_4(rows: List[str], dialect: SimpleDialect) -> bool:
     return True
 
 
-def is_form_5(rows: List[str], dialect: SimpleDialect) -> bool:
+def is_form_5(rows: Sequence[str], dialect: SimpleDialect) -> bool:
     # all rows quoted, no nested quotes
     # basically form 2 but with quotes around each row
     if not every_row_has_delim(rows, dialect):
