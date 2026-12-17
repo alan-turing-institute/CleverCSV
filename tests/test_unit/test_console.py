@@ -11,6 +11,8 @@ import os
 import tempfile
 import unittest
 
+from unittest.mock import patch
+
 from typing import Any
 
 from wilderness import Tester
@@ -336,6 +338,17 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
             self.assertIn(output, [exp_1, exp_2])
         finally:
             os.unlink(tmpfname)
+
+    def test_standardize_detection_failure(self) -> None:
+        path = self._build_file([["a", "b"], [1, 2]], "excel")
+        self.addCleanup(os.unlink, path)
+        tester = Tester(build_application())
+        with patch("clevercsv.wrappers.detect_dialect", return_value=None):
+            tester.test_command("standardize", [path])
+        self.assertEqual(tester.get_return_code(), 1)
+        self.assertEqual(
+            tester.get_stderr(), "Error: dialect detection failed.\n"
+        )
 
     def test_standardize_1(self) -> None:
         table: TableType = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]

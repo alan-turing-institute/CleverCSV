@@ -2,26 +2,12 @@
 
 from __future__ import annotations
 
-import io
-import os
-import shutil
 import sys
-import tempfile
-
-from typing import TYPE_CHECKING
 
 from wilderness import Command
 
-from clevercsv._types import StrPath
-from clevercsv.dialect import SimpleDialect
-from clevercsv.encoding import get_encoding
-from clevercsv.read import reader
-from clevercsv.utils import sha1sum
-from clevercsv.wrappers import detect_dialect
-from clevercsv.write import writer
-
-if TYPE_CHECKING:
-    from clevercsv._types import SupportsWrite
+from clevercsv.exceptions import NoDetectionResult
+from clevercsv.wrappers import standardize
 
 from ._docs import FLAG_DESCRIPTIONS
 from ._utils import parse_int
@@ -158,130 +144,22 @@ class StandardizeCommand(Command):
 
         global_retval = 0
         for path, output, encoding in zip(paths, outputs, encodings):
-            retval = self.handle_path(
-                path,
-                output,
-                encoding=encoding,
-                verbose=verbose,
-                num_chars=num_chars,
-                target_encoding=target_encoding,
-            )
-            if retval > 0 and global_retval == 0:
-                global_retval = retval
-            if retval == 1:
-                return retval
+            try:
+                result = standardize(
+                    path,
+                    output,
+                    encoding=encoding,
+                    target_encoding=target_encoding,
+                    in_place=in_place,
+                    num_chars=num_chars,
+                    transpose=self.args.transpose,
+                    verbose=verbose,
+                )
+            except NoDetectionResult:
+                print("Error: dialect detection failed.", file=sys.stderr)
+                return 1
+            if isinstance(result, str):
+                print(result, end="")
+            elif in_place and result:
+                global_retval = 2
         return global_retval
-
-    def handle_path(
-        self,
-        path: StrPath,
-        output: StrPath | None,
-        encoding: str | None = None,
-        num_chars: int | None = None,
-        verbose: bool = False,
-        target_encoding: str | None = None,
-    ) -> int:
-        encoding = encoding or get_encoding(path)
-        target_encoding = target_encoding or encoding
-        dialect = detect_dialect(
-            path, num_chars=num_chars, encoding=encoding, verbose=verbose
-        )
-        if dialect is None:
-            print("Error: dialect detection failed.", file=sys.stderr)
-            return 1
-
-        if self.args.in_place:
-            return self._in_place(path, dialect, encoding, target_encoding)
-        elif output is None:
-            return self._to_stdout(path, dialect, encoding)
-        return self._to_file(path, output, dialect, encoding, target_encoding)
-
-    def _write_transposed(
-        self,
-        path: StrPath,
-        stream: SupportsWrite[str],
-        dialect: SimpleDialect,
-        encoding: str | None,
-    ) -> None:
-        with open(path, "r", newline="", encoding=encoding) as fp:
-            read = reader(fp, dialect=dialect)
-            rows = list(read)
-        rows = list(map(list, zip(*rows)))
-        write = writer(stream, dialect="excel")
-        for row in rows:
-            write.writerow(row)
-
-    def _write_direct(
-        self,
-        path: StrPath,
-        stream: SupportsWrite[str],
-        dialect: SimpleDialect,
-        encoding: str | None,
-    ) -> None:
-        with open(path, "r", newline="", encoding=encoding) as fp:
-            read = reader(fp, dialect=dialect)
-            write = writer(stream, dialect="excel")
-            for row in read:
-                write.writerow(row)
-
-    def _write_to_stream(
-        self,
-        path: StrPath,
-        stream: SupportsWrite[str],
-        dialect: SimpleDialect,
-        encoding: str | None,
-    ) -> None:
-        if self.args.transpose:
-            self._write_transposed(path, stream, dialect, encoding)
-        else:
-            self._write_direct(path, stream, dialect, encoding)
-
-    def _in_place(
-        self,
-        path: StrPath,
-        dialect: SimpleDialect,
-        encoding: str | None,
-        target_encoding: str | None,
-    ) -> int:
-        """In-place mode overwrites the input file, if necessary
-
-        The return value of this method is to be used as the status code of
-        the command. A return value of 0 means no edits were made as the file
-        was already in the correct format, and a value of 2 means the file was
-        modified.
-
-        """
-        tmpfd, tmpfname = tempfile.mkstemp(prefix="clevercsv_", suffix=".csv")
-        tmpid = os.fdopen(tmpfd, "w", newline="", encoding=target_encoding)
-        self._write_to_stream(path, tmpid, dialect, encoding)
-        tmpid.close()
-
-        previous_sha1 = sha1sum(path)
-        new_sha1 = sha1sum(tmpfname)
-        if previous_sha1 == new_sha1:
-            os.unlink(tmpfname)
-            return 0
-
-        shutil.move(tmpfname, path)
-        return 2
-
-    def _to_stdout(
-        self, path: StrPath, dialect: SimpleDialect, encoding: str | None
-    ) -> int:
-        stream = io.StringIO(newline="")
-        self._write_to_stream(path, stream, dialect, encoding)
-        print(stream.getvalue(), end="")
-        stream.close()
-        return 0
-
-    def _to_file(
-        self,
-        path: StrPath,
-        output: StrPath,
-        dialect: SimpleDialect,
-        encoding: str | None,
-        target_encoding: str | None,
-    ) -> int:
-        with open(output, "w", newline="", encoding=target_encoding) as fp:
-            self._write_to_stream(path, fp, dialect, encoding)
-        return 0
