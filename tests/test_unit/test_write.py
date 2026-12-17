@@ -106,6 +106,10 @@ class WriterTestCase(unittest.TestCase):
             rows = list(clevercsv.reader(fp, dialect=dialect))
         self.assertEqual(rows, [['a"b', "p,q"]])
 
+        # Without an escape character, writing '"' must not raise an error
+        no_escape = SimpleDialect(delimiter=",", quotechar="", escapechar="")
+        self._write_test(['a"b', "pq"], 'a"b,pq', dialect=no_escape)
+
     def test_write_csv_dialect(self) -> None:
         self._write_test(
             ["a", 1, "p,q"],
