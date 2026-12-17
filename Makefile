@@ -51,7 +51,7 @@ dist: man venv ## Make Python source distribution
 
 .PHONY: test integration integration_partial
 
-test: mypy unit pytest
+test: ty unit pytest
 
 unit: venv ## Run unit tests
 	source $(VENV_DIR)/bin/activate && \
@@ -60,9 +60,8 @@ unit: venv ## Run unit tests
 pytest: venv ## Run unit tests with PyTest
 	source $(VENV_DIR)/bin/activate && pytest -ra -m 'not network'
 
-mypy: venv ## Run type checks
-	source $(VENV_DIR)/bin/activate && \
-		mypy --check-untyped-defs ./stubs $(PACKAGE) ./tests
+ty: venv ## Run type checks
+	source $(VENV_DIR)/bin/activate && ty check
 
 integration: venv ## Run integration tests
 	source $(VENV_DIR)/bin/activate && python ./tests/test_integration/test_dialect_detection.py -v

@@ -28,5 +28,5 @@ Guidance for coding agents working in the CleverCSV repository.
   ```
 - **Type checking:**
   ```bash
-  mypy --check-untyped-defs ./stubs clevercsv ./tests
+  ty check
   ```
