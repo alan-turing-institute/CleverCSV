@@ -22,7 +22,6 @@ import regex
 
 from .dialect import SimpleDialect
 from .escape import is_potential_escapechar
-from .utils import pairwise
 
 DELIMS: list[str] = [",", ";", "|", "\t"]
 QUOTECHARS: list[str] = ["'", '"']
@@ -149,7 +148,7 @@ def maybe_has_escapechar(
 ) -> bool:
     if delim not in data and quotechar not in data:
         return False
-    for u, v in pairwise(data):
+    for u, v in itertools.pairwise(data):
         if v in [delim, quotechar] and is_potential_escapechar(u, encoding):
             return True
     return False

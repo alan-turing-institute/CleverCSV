@@ -7,9 +7,10 @@ Author: Gertjan van den Burg
 
 """
 
+from itertools import pairwise
+
 from .cparser_util import parse_string
 from .dialect import SimpleDialect
-from .utils import pairwise
 
 
 def tie_breaker(

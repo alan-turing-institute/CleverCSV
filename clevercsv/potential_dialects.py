@@ -16,7 +16,6 @@ from collections.abc import Iterable
 from ._regexes import PATTERN_URL
 from .dialect import SimpleDialect
 from .escape import is_potential_escapechar
-from .utils import pairwise
 
 
 def get_dialects(
@@ -75,7 +74,7 @@ def get_dialects(
     is_escapechar_cache: dict[str, bool] = {}
 
     # escapechars are those that precede a delimiter or quotechar
-    for u, v in pairwise(data):
+    for u, v in itertools.pairwise(data):
         if u not in is_escapechar_cache:
             is_escapechar_cache[u] = is_potential_escapechar(u, encoding)
         if not is_escapechar_cache[u]:

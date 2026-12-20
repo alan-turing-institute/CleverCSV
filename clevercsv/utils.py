@@ -9,22 +9,7 @@ Author: Gertjan van den Burg
 
 import hashlib
 
-from collections.abc import Iterable
-from collections.abc import Iterator
-
-from typing import TypeVar
-
 from clevercsv._types import AnyPath
-
-T = TypeVar("T")
-
-
-def pairwise(iterable: Iterable[T]) -> Iterator[tuple[T, T]]:
-    "s - > (s0, s1), (s1, s2), (s2, s3), ..."
-    a = iter(iterable)
-    b = iter(iterable)
-    next(b, None)
-    return zip(a, b)
 
 
 def sha1sum(filename: AnyPath) -> str:
