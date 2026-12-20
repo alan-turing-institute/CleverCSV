@@ -118,7 +118,7 @@ class TypeDetector:
         return cell == ""
 
     def is_percentage(self, cell: str, is_quoted: bool = False) -> bool:
-        return cell.endswith("%") and self.is_number(cell.rstrip("%"))
+        return cell.endswith("%") and self.is_number(cell[:-1])
 
     def is_currency(self, cell: str, is_quoted: bool = False) -> bool:
         pat = self.patterns.get("currency", None)

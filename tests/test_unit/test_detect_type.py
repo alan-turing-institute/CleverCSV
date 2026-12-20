@@ -383,6 +383,18 @@ class TypeDetectorTestCase(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertFalse(self.td.is_unix_path(path))
 
+    # Percentage
+
+    def test_percentage(self) -> None:
+        yes_pct = ["50%", "50.5%", "-12.3%", "50 %"]
+        no_pct = ["", "%", "%%", "50%%", "50%%%", "abc%"]
+        for cell in yes_pct:
+            with self.subTest(cell=cell):
+                self.assertTrue(self.td.is_percentage(cell))
+        for cell in no_pct:
+            with self.subTest(cell=cell):
+                self.assertFalse(self.td.is_percentage(cell))
+
     """
     Type Score tests
     """
