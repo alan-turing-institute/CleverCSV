@@ -168,6 +168,21 @@ escapechar ="""
         finally:
             os.unlink(tmpfname)
 
+    def test_missing_file(self) -> None:
+        missing = "does-not-exist-ccsv.csv"
+        for cmd in ("detect", "code", "explore", "standardize", "view"):
+            with self.subTest(command=cmd):
+                application = build_application()
+                tester = Tester(application)
+                tester.test_application([cmd, missing])
+
+                self.assertEqual(tester.get_return_code(), 1)
+                stderr = tester.get_stderr()
+                self.assertIsNotNone(stderr)
+                assert stderr is not None
+                self.assertIn(missing, stderr)
+                self.assertNotIn("Traceback", stderr)
+
     def test_code_1(self) -> None:
         table: TableType = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
