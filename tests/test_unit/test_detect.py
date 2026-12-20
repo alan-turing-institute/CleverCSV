@@ -9,7 +9,9 @@ Author: Gertjan van den Burg
 
 import unittest
 
+from clevercsv.detect import DetectionMethod
 from clevercsv.detect import Detector
+from clevercsv.dialect import SimpleDialect
 
 
 class DetectorTestCase(unittest.TestCase):
@@ -153,6 +155,29 @@ bytearray(b'fake data'),10:35:30,2006-10-27T02:30:45
         self.assertEqual(
             detector.has_header(self.header2 + self.sample8), True
         )
+
+    def test_detect_method_normal(self) -> None:
+        detector = Detector()
+        non_normal = "a,b\n1,2,3\n"
+        self.assertIsNone(detector.detect(non_normal, method="normal"))
+        self.assertEqual(detector.method_, DetectionMethod.NORMAL)
+
+        self.assertIsNone(
+            detector.detect(non_normal, method=DetectionMethod.NORMAL)
+        )
+        self.assertEqual(detector.method_, DetectionMethod.NORMAL)
+
+        self.assertEqual(
+            detector.detect(non_normal, method="auto"),
+            SimpleDialect(",", "", ""),
+        )
+        self.assertEqual(detector.method_, DetectionMethod.CONSISTENCY)
+
+        self.assertEqual(
+            detector.detect(self.sample4, method="normal"),
+            SimpleDialect(";", "", ""),
+        )
+        self.assertEqual(detector.method_, DetectionMethod.NORMAL)
 
 
 if __name__ == "__main__":

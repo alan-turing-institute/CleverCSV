@@ -106,13 +106,13 @@ class Detector:
         method = DetectionMethod(method) if isinstance(method, str) else method
         if delimiters is not None:
             delimiters = list(delimiters)
-        if method == DetectionMethod.NORMAL or method == DetectionMethod.AUTO:
+        if method is DetectionMethod.NORMAL or method is DetectionMethod.AUTO:
             if verbose:
                 print("Running normal form detection ...", flush=True)
             dialect = detect_dialect_normal(
                 sample, delimiters=delimiters, verbose=verbose
             )
-            if dialect is not None:
+            if dialect is not None or method is DetectionMethod.NORMAL:
                 self.method_ = DetectionMethod.NORMAL
                 return dialect
 
