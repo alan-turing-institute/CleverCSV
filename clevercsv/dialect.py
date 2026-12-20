@@ -159,14 +159,14 @@ class SimpleDialect:
 
     def __eq__(self, other: Any) -> bool:
         if not isinstance(other, SimpleDialect):
-            return False
+            return NotImplemented
         return self.__key() == other.__key()
 
     def __lt__(self, other: Any) -> bool:
         # This provides a partial order on dialect objects with the goal of
         # speeding up the consistency measure.
         if not isinstance(other, SimpleDialect):
-            return False
+            return NotImplemented
         if self.delimiter == "," and not other.delimiter == ",":
             return True
         elif other.delimiter == "," and not self.delimiter == ",":
