@@ -19,6 +19,8 @@ from typing import Any
 
 import clevercsv
 
+from clevercsv.dialect import SimpleDialect
+
 
 class ReaderTestCase(unittest.TestCase):
     def _read_test(
@@ -217,6 +219,19 @@ class ReaderTestCase(unittest.TestCase):
         self.assertEqual(
             cell, [{"key": "heel_height", "value": 'Ulttra High (4"+)'}]
         )
+
+    def test_simple_dialect_not_mutated(self) -> None:
+        dialect = SimpleDialect(",", '"', "", strict=False)
+        r = clevercsv.reader(
+            ["a;b"],
+            dialect,
+            delimiter=";",
+            quotechar="'",
+            escapechar="\\",
+            strict=True,
+        )
+        self.assertEqual(list(r), [["a", "b"]])
+        self.assertEqual(dialect, SimpleDialect(",", '"', "", strict=False))
 
 
 if __name__ == "__main__":
