@@ -129,11 +129,12 @@ class DictWriter(Generic[_T]):
     ):
         self.fieldnames = fieldnames
         self.restval = restval
-        if extrasaction.lower() not in ("raise", "ignore"):
+        action = extrasaction.lower()
+        if action not in ("raise", "ignore"):
             raise ValueError(
                 "extrasaction (%s) must be 'raise' or 'ignore'" % extrasaction
             )
-        self.extrasaction = extrasaction
+        self.extrasaction = action
         self.writer = writer(f, dialect, *args, **kwds)
 
     def writeheader(self) -> Any:
