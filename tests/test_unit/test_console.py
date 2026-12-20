@@ -11,6 +11,8 @@ import os
 import tempfile
 import unittest
 
+from unittest import mock
+
 from typing import Any
 
 from wilderness import Tester
@@ -18,6 +20,7 @@ from wilderness import Tester
 from clevercsv import __version__
 from clevercsv._types import _DialectLike
 from clevercsv.console import build_application
+from clevercsv.console.commands.view import ViewCommand
 from clevercsv.dialect import SimpleDialect
 from clevercsv.encoding import get_encoding
 from clevercsv.write import writer
@@ -744,3 +747,27 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
         finally:
             os.unlink(tmpfname)
             os.unlink(tmpoutname)
+
+    def test_view_transpose_empty_and_ragged(self) -> None:
+        cases: list[tuple[str, bytes, list[list[str | None]]]] = [
+            ("empty", b"", []),
+            ("ragged", b"A;B;C\n1;2\n", [["A", "1"], ["B", "2"], ["C", None]]),
+        ]
+        for name, content, expected in cases:
+            with self.subTest(name=name):
+                tmpfd, tmpfname = tempfile.mkstemp(
+                    prefix="ccsv_", suffix=".csv"
+                )
+                os.write(tmpfd, content)
+                os.close(tmpfd)
+                try:
+                    application = build_application()
+                    tester = Tester(application)
+                    with mock.patch.object(
+                        ViewCommand, "_tabview"
+                    ) as mock_tabview:
+                        tester.test_command("view", ["-t", tmpfname])
+                    self.assertEqual(tester.get_return_code(), 0)
+                    mock_tabview.assert_called_once_with(expected)
+                finally:
+                    os.unlink(tmpfname)

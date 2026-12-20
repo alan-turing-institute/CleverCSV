@@ -3,6 +3,7 @@
 import sys
 
 from collections.abc import Sequence
+from itertools import zip_longest
 
 from wilderness import Command
 
@@ -50,7 +51,7 @@ class ViewCommand(Command):
             help="Transpose the columns of the input file before viewing",
         )
 
-    def _tabview(self, rows: list[list[str]]) -> None:
+    def _tabview(self, rows: Sequence[Sequence[str | None]]) -> None:
         if sys.platform == "win32":
             print(
                 "Error: unfortunately Tabview is not available on Windows, so "
@@ -79,15 +80,6 @@ class ViewCommand(Command):
             return 1
 
         if self.args.transpose:
-            max_row_length = max(map(len, rows))
-            fixed_rows: list[Sequence[str | None]] = []
-            for row in rows:
-                if len(row) == max_row_length:
-                    fixed_rows.append(row)
-                else:
-                    fixed_rows.append(
-                        row + [None] * (max_row_length - len(row))
-                    )
-            rows = list(map(list, zip(*fixed_rows)))
+            rows = list(map(list, zip_longest(*rows, fillvalue=None)))
         self._tabview(rows)
         return 0
