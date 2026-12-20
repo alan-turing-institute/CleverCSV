@@ -88,6 +88,17 @@ class DictTestCase(unittest.TestCase):
             ValueError, clevercsv.DictWriter.writerow, writer, dictrow
         )
 
+    def test_extrasaction_raise_is_case_insensitive(self) -> None:
+        fp = io.StringIO()
+        writer = clevercsv.DictWriter(
+            fp,
+            ["id"],
+            extrasaction="RaIsE",  # ty: ignore[invalid-argument-type]
+        )
+        with self.assertRaisesRegex(ValueError, "score"):
+            writer.writerow({"id": 1, "score": 0.5})
+        self.assertEqual(fp.getvalue(), "")
+
     def test_write_field_not_in_field_names_ignore(self) -> None:
         fp = io.StringIO()
         writer = clevercsv.DictWriter(fp, ["f1", "f2"], extrasaction="ignore")
