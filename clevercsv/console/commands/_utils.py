@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import json
+
 from typing import Any
 
 from clevercsv import __version__
@@ -34,11 +36,12 @@ def generate_code(
         "",
         "import clevercsv",
     ]
+    fname = json.dumps(filename, ensure_ascii=False)
     if use_pandas:
         return [
             *base,
             "",
-            f'df = clevercsv.read_dataframe("{filename}", delimiter={d}, '
+            f"df = clevercsv.read_dataframe({fname}, delimiter={d}, "
             f"quotechar={q}, escapechar={e})",
             "",
         ]
@@ -47,7 +50,7 @@ def generate_code(
     lines = [
         *base,
         "",
-        f'with open("{filename}", "r", newline="", encoding={enc}) as fp:',
+        f'with open({fname}, "r", newline="", encoding={enc}) as fp:',
         "    reader = clevercsv.reader(fp, "
         + f"delimiter={d}, quotechar={q}, escapechar={e})",
         "    rows = list(reader)",

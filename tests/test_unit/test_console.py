@@ -6,6 +6,7 @@ Unit tests for the console application.
 Author: Gertjan van den Burg
 """
 
+import ast
 import json
 import os
 import tempfile
@@ -20,6 +21,7 @@ from wilderness import Tester
 from clevercsv import __version__
 from clevercsv._types import _DialectLike
 from clevercsv.console import build_application
+from clevercsv.console.commands._utils import generate_code
 from clevercsv.console.commands.view import ViewCommand
 from clevercsv.dialect import SimpleDialect
 from clevercsv.encoding import get_encoding
@@ -354,6 +356,30 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
             self.assertIn(output, [exp_1, exp_2])
         finally:
             os.unlink(tmpfname)
+
+    def test_generate_code_escapes_filename(self) -> None:
+        dialect = SimpleDialect(delimiter=",", quotechar='"', escapechar="")
+        filenames = [
+            r"C:\Users\new\tab\data.csv",
+            'dir/my "quoted".csv',
+            "dir/über.csv",
+        ]
+        for filename in filenames:
+            for use_pandas in (False, True):
+                with self.subTest(filename=filename, use_pandas=use_pandas):
+                    code = "\n".join(
+                        generate_code(
+                            filename, dialect, "utf-8", use_pandas=use_pandas
+                        )
+                    )
+                    tree = ast.parse(code)
+                    literals = [
+                        node.value
+                        for node in ast.walk(tree)
+                        if isinstance(node, ast.Constant)
+                        and isinstance(node.value, str)
+                    ]
+                    self.assertIn(filename, literals)
 
     def test_standardize_1(self) -> None:
         table: TableType = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
