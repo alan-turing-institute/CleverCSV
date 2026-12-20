@@ -442,16 +442,18 @@ def write_table(
         When the length of the rows is not constant.
 
     """
-    if transpose:
-        list_table = list(map(list, zip(*table)))
-    else:
-        list_table = list(map(list, table))
+    list_table = list(map(list, table))
 
     if not list_table:
         return
 
     if len(set(map(len, list_table))) > 1:
         raise ValueError("Table doesn't have constant row length.")
+
+    if transpose:
+        list_table = list(map(list, zip(*list_table)))
+        if not list_table:
+            return
 
     with open(filename, "w", newline="", encoding=encoding) as fp:
         w = writer(fp, dialect=dialect)

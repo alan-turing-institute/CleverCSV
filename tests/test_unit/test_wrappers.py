@@ -253,6 +253,11 @@ class WrappersTestCase(unittest.TestCase):
         table[2].append(8)
         with self.assertRaises(ValueError):
             self._write_test_table(table, "")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            outpath = os.path.join(tmpdir, "out.csv")
+            with self.assertRaises(ValueError):
+                wrappers.write_table(table, outpath, transpose=True)
+            self.assertFalse(os.path.exists(outpath))
 
         table = [["Å", "B", "C"], [1, 2, 3], [4, 5, 6]]
         exp = "Å,B,C\r\n1,2,3\r\n4,5,6\r\n"
