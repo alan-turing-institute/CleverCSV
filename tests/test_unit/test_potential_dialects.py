@@ -21,6 +21,9 @@ class PotentialDialectTestCase(unittest.TestCase):
         self.assertFalse(masked_by_quotechar('A"B&C"A&A', '"', "", "&"))
         self.assertFalse(masked_by_quotechar('A|"B&C"A', '"', "|", "&"))
         self.assertFalse(masked_by_quotechar('A"B"C', '"', "", ""))
+        self.assertFalse(masked_by_quotechar('"a\\"b",c', '"', "\\", ","))
+        self.assertFalse(masked_by_quotechar('"a\\\\",c', '"', "\\", ","))
+        self.assertTrue(masked_by_quotechar('a\\x"b,c"', '"', "\\", ","))
 
     def test_filter_urls(self) -> None:
         data = "A,B\nwww.google.com,10\nhttps://gertjanvandenburg.com,25\n"

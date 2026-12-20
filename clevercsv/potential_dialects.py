@@ -278,10 +278,13 @@ def masked_by_quotechar(
     i = 0
     while i < len(data):
         s = data[i]
-        if s == quotechar:
-            if escape_next:
-                i += 1
-                continue
+        if escape_next:
+            escape_next = False
+            i += 1
+            continue
+        if s == escapechar:
+            escape_next = True
+        elif s == quotechar:
             if not in_quotes:
                 in_quotes = True
             else:
@@ -291,7 +294,5 @@ def masked_by_quotechar(
                     in_quotes = False
         elif s == test_char and not in_quotes:
             return False
-        elif s == escapechar:
-            escape_next = True
         i += 1
     return True
