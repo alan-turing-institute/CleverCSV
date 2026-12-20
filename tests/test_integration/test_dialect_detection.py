@@ -125,7 +125,11 @@ def run_test(
         enc = annotation["encoding"]
     else:
         with gzip.open(gz_filename, "rb") as fid:
-            enc = chardet.detect(fid.read())["encoding"]
+            raw = fid.read()
+        try:
+            enc = chardet.detect(raw, max_bytes=max(1, len(raw)))["encoding"]
+        except TypeError:
+            enc = chardet.detect(raw)["encoding"]
 
     true_dialect = annotation["dialect"]
     dialect, error, method, runtime = run_with_timeout(
