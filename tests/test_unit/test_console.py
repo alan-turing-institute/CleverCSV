@@ -402,6 +402,32 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
         finally:
             os.unlink(tmpfname)
 
+    def test_standardize_transpose_ragged(self) -> None:
+        crlf = "\r\n"
+        cases = [
+            ("short_second_row", b"A;B;C\n1;2\n", ["A,1", "B,2", "C,"]),
+            ("short_first_row", b"A;B\n1;2;3\n", ["A,1", "B,2", ",3"]),
+        ]
+        for name, content, expected_lines in cases:
+            with self.subTest(name=name):
+                tmpfd, tmpfname = tempfile.mkstemp(
+                    prefix="ccsv_", suffix=".csv"
+                )
+                os.write(tmpfd, content)
+                os.close(tmpfd)
+
+                application = build_application()
+                tester = Tester(application)
+                tester.test_command("standardize", ["-t", tmpfname])
+
+                exp = crlf.join(expected_lines) + crlf
+                try:
+                    self.assertEqual(tester.get_return_code(), 0)
+                    output = tester.get_stdout()
+                    self.assertEqual(exp, output)
+                finally:
+                    os.unlink(tmpfname)
+
     def test_standardize_in_place(self) -> None:
         table: TableType = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
