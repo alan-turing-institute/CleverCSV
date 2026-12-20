@@ -156,6 +156,10 @@ bytearray(b'fake data'),10:35:30,2006-10-27T02:30:45
             detector.has_header(self.header2 + self.sample8), True
         )
 
+    def test_has_header_empty(self) -> None:
+        detector = Detector()
+        self.assertFalse(detector.has_header(""))
+
     def test_detect_method_normal(self) -> None:
         detector = Detector()
         non_normal = "a,b\n1,2,3\n"

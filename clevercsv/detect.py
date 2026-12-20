@@ -145,7 +145,10 @@ class Detector:
 
         rdr = reader(StringIO(sample), dialect)
 
-        header = next(rdr)  # assume first row is header
+        try:
+            header = next(rdr)  # assume first row is header
+        except StopIteration:
+            return False
 
         columns = len(header)
         columnTypes: dict[int, int | type | None] = {}
