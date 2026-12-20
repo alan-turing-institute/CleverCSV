@@ -29,7 +29,7 @@ class OptionalDependency(NamedTuple):
 # update this when changing pyproject.toml
 OPTIONAL_DEPENDENCIES: list[OptionalDependency] = [
     OptionalDependency("tabview", "tabview", "1.4"),
-    OptionalDependency("pandas", "pandas", "0.24.1"),
+    OptionalDependency("pandas", "pandas", "1.0.0"),
     OptionalDependency("cchardet", "faust-cchardet", "2.1.18"),
     OptionalDependency("wilderness", "wilderness", "0.1.5"),
 ]
