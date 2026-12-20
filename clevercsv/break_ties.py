@@ -258,12 +258,14 @@ def break_ties_three(
     """Break ties between three dialects.
 
     If the delimiters and the escape characters are all equal, then we look for
-    the dialect that has no quotechar. The tie is broken by calling
-    :func:`break_ties_two` for the dialect without quotechar and another
-    dialect that gives the same parsing result.
+    the dialect that has no quotechar. If all three dialects produce the same
+    parsing result, we return the dialect without a quotechar. If exactly one
+    quoted dialect produces a different parsing result, we break the remaining
+    tie between it and the dialect without a quotechar using
+    :func:`break_ties_two`.
 
     If only the delimiter is the same for all dialects then use
-    :func:`break_ties_two` on the dialects that do not have a quotechar,
+    :func:`break_ties_two` on the dialects that have a quotechar,
     provided there are only two of these.
 
     Parameters
@@ -320,25 +322,17 @@ def break_ties_three(
             return None
         assert d_none is not None
 
-        rem = [
-            (p, d) for p, d in zip([pA, pB, pC], dialects) if not p == p_none
-        ]
+        rem = [(p, d) for p, d in zip([pA, pB, pC], dialects) if p != p_none]
 
-        if len(rem) <= 1:
-            # This case was reached for the file
-            # 6da5ab459bcc7c3a5ed2e06d65810958.csv from the GitHub corpus of
-            # the CSV paper. When fixing the delimiter to Tab, rem = [].
-            # Try to reduce pairwise
-            new_dialects = reduce_pairwise(data, dialects)
-            if new_dialects is None:
-                return None
-            if len(new_dialects) == 1:
-                return new_dialects[0]
-            return None
-        if p_none == rem[0][0]:
+        if len(rem) == 0:
+            # All three dialects produce the same parsing result; neither
+            # quotechar has an effect.
+            return d_none
+        elif len(rem) == 1:
+            # One quotechar has no effect (matches d_none) and the other does;
+            # break the remaining tie between d_none and the active quotechar.
             return break_ties_two(data, d_none, rem[0][1])
-        elif len(rem) > 1 and p_none == rem[1][0]:
-            return break_ties_two(data, d_none, rem[1][1])
+        return None
     elif equal_delim:
         # difference is in quotechar *and* escapechar
 
