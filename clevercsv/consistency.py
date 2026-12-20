@@ -113,16 +113,16 @@ class ConsistencyDetector:
         # for each dialect and set the limit directly there (we can also cache
         # the best parsing result)
         old_limit = field_size_limit(len(data) + 1)
-
-        scores = self.compute_consistency_scores(data, dialects)
-        best_dialects = ConsistencyDetector.get_best_dialects(scores)
-        result: SimpleDialect | None = None
-        if len(best_dialects) == 1:
-            result = best_dialects[0]
-        else:
-            result = tie_breaker(data, best_dialects)
-
-        field_size_limit(old_limit)
+        try:
+            scores = self.compute_consistency_scores(data, dialects)
+            best_dialects = ConsistencyDetector.get_best_dialects(scores)
+            result: SimpleDialect | None = None
+            if len(best_dialects) == 1:
+                result = best_dialects[0]
+            else:
+                result = tie_breaker(data, best_dialects)
+        finally:
+            field_size_limit(old_limit)
         return result
 
     def compute_consistency_scores(

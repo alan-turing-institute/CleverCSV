@@ -9,6 +9,9 @@ Author: G.J.J. van den Burg
 
 import unittest
 
+from unittest import mock
+
+from clevercsv import field_size_limit
 from clevercsv.consistency import ConsistencyDetector
 from clevercsv.consistency import ConsistencyScore
 from clevercsv.dialect import SimpleDialect
@@ -25,3 +28,15 @@ class ConsistencyTestCase(unittest.TestCase):
         }
         H = ConsistencyDetector.get_best_dialects(scores)
         self.assertEqual(H, [SimpleDialect("|", None, None)])
+
+    def test_detect_restores_field_size_limit_on_error(self) -> None:
+        detector = ConsistencyDetector()
+        original_limit = field_size_limit()
+        with mock.patch.object(
+            detector,
+            "compute_consistency_scores",
+            side_effect=RuntimeError("boom"),
+        ):
+            with self.assertRaises(RuntimeError):
+                detector.detect("a,b\n1,2\n")
+        self.assertEqual(field_size_limit(), original_limit)
