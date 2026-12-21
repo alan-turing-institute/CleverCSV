@@ -391,11 +391,24 @@ with open({fname}, "r", newline="", encoding="ASCII") as fp:
         path = self._build_file([["a", "b"], [1, 2]], "excel")
         self.addCleanup(os.unlink, path)
         tester = Tester(build_application())
-        with patch("clevercsv.wrappers.detect_dialect", return_value=None):
+        with patch(
+            "clevercsv.standardization.detect_dialect", return_value=None
+        ):
             tester.test_command("standardize", [path])
         self.assertEqual(tester.get_return_code(), 1)
         self.assertEqual(
             tester.get_stderr(), "Error: dialect detection failed.\n"
+        )
+
+    def test_standardize_same_output_path(self) -> None:
+        path = self._build_file([["a", "b"], [1, 2]], "excel")
+        self.addCleanup(os.unlink, path)
+        tester = Tester(build_application())
+        tester.test_command("standardize", ["-o", path, path])
+        self.assertEqual(tester.get_return_code(), 1)
+        self.assertEqual(
+            tester.get_stderr(),
+            "Error: Use in_place=True to overwrite the input.\n",
         )
 
     def test_standardize_1(self) -> None:

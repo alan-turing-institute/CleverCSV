@@ -7,7 +7,7 @@ import sys
 from wilderness import Command
 
 from clevercsv.exceptions import NoDetectionResult
-from clevercsv.wrappers import standardize
+from clevercsv.standardization import standardize
 
 from ._docs import FLAG_DESCRIPTIONS
 from ._utils import parse_int
@@ -144,10 +144,11 @@ class StandardizeCommand(Command):
 
         global_retval = 0
         for path, output, encoding in zip(paths, outputs, encodings):
+            dest = None if in_place else (output or sys.stdout)
             try:
-                result = standardize(
+                changed = standardize(
                     path,
-                    output,
+                    dest,
                     encoding=encoding,
                     target_encoding=target_encoding,
                     in_place=in_place,
@@ -158,8 +159,11 @@ class StandardizeCommand(Command):
             except NoDetectionResult:
                 print("Error: dialect detection failed.", file=sys.stderr)
                 return 1
-            if isinstance(result, str):
-                print(result, end="")
-            elif in_place and result:
+            except UnicodeError:
+                raise
+            except ValueError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                return 1
+            if in_place and changed:
                 global_retval = 2
         return global_retval

@@ -206,11 +206,12 @@ easier. We currently have the following helper functions:
   the first row contains the headers. A streaming version called 
   [stream_dicts](https://clevercsv.readthedocs.io/en/latest/source/clevercsv.html#clevercsv.wrappers.stream_dicts) 
   is also available.
-* [standardize](https://clevercsv.readthedocs.io/en/latest/source/clevercsv.html#clevercsv.wrappers.standardize)
-  converts a file to the same format as the `standardize` command.
-  Use `clevercsv.standardize("input.csv")` to get CSV text,
-  `clevercsv.standardize("input.csv", "output.csv")` to write a file,
-  or `clevercsv.standardize("input.csv", in_place=True)` to update the input.
+* [standardize](https://clevercsv.readthedocs.io/en/latest/source/clevercsv.html#clevercsv.standardization.standardize):
+  convert a CSV file to the [RFC-4180](https://tools.ietf.org/html/rfc4180)
+  format, matching the `standardize` CLI command. Pass a destination file path
+  or writable text stream (e.g., `clevercsv.standardize("input.csv",
+  "output.csv")`), or pass `in_place=True` to overwrite the input file only
+  when its contents change.
 * [write_table](https://clevercsv.readthedocs.io/en/latest/source/clevercsv.html#clevercsv.wrappers.write_table): 
   write a table (a list of lists) to a file using the 
   [RFC-4180](https://tools.ietf.org/html/rfc4180) dialect.
