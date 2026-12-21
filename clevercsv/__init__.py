@@ -20,6 +20,7 @@ from .wrappers import detect_dialect
 from .wrappers import read_dataframe
 from .wrappers import read_dicts
 from .wrappers import read_table
+from .wrappers import standardize
 from .wrappers import stream_dicts
 from .wrappers import stream_table
 from .wrappers import write_table
@@ -45,6 +46,7 @@ __all__ = [
     "read_dataframe",
     "read_dicts",
     "read_table",
+    "standardize",
     "stream_dicts",
     "stream_table",
     "write_table",
