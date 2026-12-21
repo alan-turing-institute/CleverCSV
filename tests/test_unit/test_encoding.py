@@ -12,6 +12,7 @@ This file is part of CleverCSV.
 
 """
 
+import io
 import os
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ from typing import Any
 from clevercsv._optional import import_optional_dependency
 from clevercsv._types import AnyPath
 from clevercsv.encoding import get_encoding
+from clevercsv.encoding import get_encoding_from_stream
 from clevercsv.write import writer
 
 
@@ -120,6 +122,27 @@ class EncodingTestCase(unittest.TestCase):
         with open(tmpfname, "r", encoding=detected) as fp:
             content = fp.read()
         self.assertTrue(len(content) > 0)
+
+    def test_encoding_late_non_ascii(self) -> None:
+        # First >200 KB are pure ASCII (past chardet >= 6's default max_bytes),
+        # followed by Windows-1252 bytes including 0x96 (en-dash).
+        prefix = b"a,b,c\n" * 40_000
+        suffix = (
+            "Über,Größe,Straße\nMünchen,Köln,Zürich\n" * 5 + "a\u2013b\n"
+        ).encode("cp1252")
+        payload = prefix + suffix
+
+        for try_cchardet in (False, True):
+            with self.subTest(try_cchardet=try_cchardet):
+                stream = io.BytesIO(payload)
+                detected = get_encoding_from_stream(
+                    stream, try_cchardet=try_cchardet
+                )
+                self.assertIsNotNone(detected)
+                assert detected is not None
+                self.assertNotEqual(detected.lower(), "ascii")
+                decoded = payload.decode(detected)
+                self.assertTrue(decoded.startswith("a,b,c\n"))
 
 
 if __name__ == "__main__":

@@ -17,12 +17,12 @@ import warnings
 
 from typing import Any
 
-import chardet
 import termcolor
 
 import clevercsv
 
 from clevercsv.dialect import SimpleDialect
+from clevercsv.encoding import get_encoding_from_stream
 
 THIS_DIR = os.path.abspath(os.path.dirname(__file__))
 SOURCE_DIR = os.path.join(THIS_DIR, "data")
@@ -125,11 +125,7 @@ def run_test(
         enc = annotation["encoding"]
     else:
         with gzip.open(gz_filename, "rb") as fid:
-            raw = fid.read()
-        try:
-            enc = chardet.detect(raw, max_bytes=max(1, len(raw)))["encoding"]
-        except TypeError:
-            enc = chardet.detect(raw)["encoding"]
+            enc = get_encoding_from_stream(fid)
 
     true_dialect = annotation["dialect"]
     dialect, error, method, runtime = run_with_timeout(
