@@ -193,6 +193,7 @@ escapechar ="""
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
 
         tmpfname = self._build_file(table, dialect)
+        fname = json.dumps(tmpfname, ensure_ascii=False)
 
         application = build_application()
         tester = Tester(application)
@@ -205,7 +206,7 @@ escapechar ="""
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="ascii") as fp:
+with open({fname}, "r", newline="", encoding="ascii") as fp:
     reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
     rows = list(reader)
 
@@ -218,7 +219,7 @@ with open("{tmpfname}", "r", newline="", encoding="ascii") as fp:
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
+with open({fname}, "r", newline="", encoding="ASCII") as fp:
     reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
     rows = list(reader)
 
@@ -233,6 +234,7 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
         table: TableType = [["A", "B", "C"], [1, 2, 3], [4, 5, 6]]
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
         tmpfname = self._build_file(table, dialect)
+        fname = json.dumps(tmpfname, ensure_ascii=False)
 
         application = build_application()
         tester = Tester(application)
@@ -244,7 +246,7 @@ with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
 
 import clevercsv
 
-df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapechar="")
+df = clevercsv.read_dataframe({fname}, delimiter=";", quotechar="", escapechar="")
 
 """
         try:
@@ -262,6 +264,7 @@ df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapec
         dialect = SimpleDialect(delimiter=";", quotechar="", escapechar="")
         encoding = "ISO-8859-1"
         tmpfname = self._build_file(table, dialect, encoding=encoding)
+        fname = json.dumps(tmpfname, ensure_ascii=False)
 
         application = build_application()
         tester = Tester(application)
@@ -273,7 +276,7 @@ df = clevercsv.read_dataframe("{tmpfname}", delimiter=";", quotechar="", escapec
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
+with open({fname}, "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=";", quotechar="", escapechar="")
     rows = list(reader)
 
@@ -293,6 +296,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
         dialect = SimpleDialect(delimiter=",", quotechar="", escapechar="\\")
         encoding = "ISO-8859-1"
         tmpfname = self._build_file(table, dialect, encoding=encoding)
+        fname = json.dumps(tmpfname, ensure_ascii=False)
 
         application = build_application()
         tester = Tester(application)
@@ -304,7 +308,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
+with open({fname}, "r", newline="", encoding="{enc}") as fp:
     reader = clevercsv.reader(fp, delimiter=",", quotechar="", escapechar="\\\\")
     rows = list(reader)
 
@@ -320,6 +324,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
         dialect = SimpleDialect(delimiter="\t", quotechar="", escapechar="")
 
         tmpfname = self._build_file(table, dialect)
+        fname = json.dumps(tmpfname, ensure_ascii=False)
 
         application = build_application()
         tester = Tester(application)
@@ -332,7 +337,7 @@ with open("{tmpfname}", "r", newline="", encoding="{enc}") as fp:
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="ascii") as fp:
+with open({fname}, "r", newline="", encoding="ascii") as fp:
     reader = clevercsv.reader(fp, delimiter="\\t", quotechar="", escapechar="")
     rows = list(reader)
 
@@ -345,7 +350,7 @@ with open("{tmpfname}", "r", newline="", encoding="ascii") as fp:
 
 import clevercsv
 
-with open("{tmpfname}", "r", newline="", encoding="ASCII") as fp:
+with open({fname}, "r", newline="", encoding="ASCII") as fp:
     reader = clevercsv.reader(fp, delimiter="\\t", quotechar="", escapechar="")
     rows = list(reader)
 
