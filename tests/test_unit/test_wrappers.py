@@ -306,3 +306,27 @@ class WrappersTestCase(unittest.TestCase):
 
         with self.subTest(name="encoding_2"):
             self._write_test_dicts(items, exp, encoding="cp1252")
+
+    def test_write_empty_iterables(self) -> None:
+        empty_rows: list[list[str]] = []
+        empty_dicts: list[dict[str, Any]] = []
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing = os.path.join(tmpdir, "missing.csv")
+            existing = os.path.join(tmpdir, "existing.csv")
+            with open(existing, "wb") as fp:
+                fp.write(b"a,b\r\n1,2\r\n")
+
+            for transpose in (False, True):
+                for path in (missing, existing):
+                    wrappers.write_table(empty_rows, path, transpose=transpose)
+                    wrappers.write_table(
+                        (row for row in empty_rows), path, transpose=transpose
+                    )
+
+            for path in (missing, existing):
+                wrappers.write_dicts(empty_dicts, path)
+                wrappers.write_dicts((item for item in empty_dicts), path)
+
+            self.assertFalse(os.path.exists(missing))
+            with open(existing, "rb") as fp:
+                self.assertEqual(fp.read(), b"a,b\r\n1,2\r\n")
