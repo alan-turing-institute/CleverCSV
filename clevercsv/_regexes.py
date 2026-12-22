@@ -11,12 +11,12 @@ import regex
 PATTERN_NUMBER_1: Pattern[str] = regex.compile(
     r"^(?=[+-\.\d])"
     r"[+-]?"
-    r"(?:0|[1-9]\d*)?"
+    r"(?:0|[1-9]\d*+)?"
     r"("
     r"("
     r"(?P<dot>((?<=\d)\.|\.(?=\d)))?"
     r"("
-    r"?(dot)(?P<yes_dot>\d*(\d*[eE][+-]?\d+)?)"
+    r"?(dot)(?P<yes_dot>\d*+([eE][+-]?\d+)?)"
     r"|"
     r"(?P<no_dot>((?<=\d)[eE][+-]?\d+)?)"
     r")"
@@ -24,7 +24,7 @@ PATTERN_NUMBER_1: Pattern[str] = regex.compile(
     r"|"
     r"("
     r"(?P<comma>,)?"
-    r"(?(comma)(?P<yes_comma>\d+(\d+[eE][+-]?\d+)?)"
+    r"(?(comma)(?P<yes_comma>\d++((?<=\d\d)[eE][+-]?\d+)?)"
     r"|"
     r"(?P<no_comma>((?<=\d)[eE][+-]?\d+)?)"
     r")"
@@ -48,16 +48,18 @@ PATTERN_NUMBER_3: Pattern[str] = regex.compile(
 PATTERN_URL: Pattern[str] = regex.compile(
     r"("
     r"(https?|ftp):\/\/(?!\-)"
-    r")?"
+    r"|"
+    r"(?<![\p{L}\p{N}-.])"
+    r")"
     r"("
-    r"((?:[\p{L}\p{N}-]+\.)+([a-z]{2,}|local)(\.[a-z]{2,3})?)"
+    r"((?:[\p{L}\p{N}-]{1,63}+\.){1,126}([a-z]{2,}|local)(\.[a-z]{2,3})?)"
     r"|"
     r"localhost(\:\d{1,5})?"
     r"|"
     r"(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(\:\d{1,5})?)"
     r")"
-    r"(\/[\p{L}\p{N}_\/()~?=&%\-\#\.:]*)?"
-    r"(\.[a-z]+)?"
+    r"(\/[\p{L}\p{N}_\/()~?=&%\-\#\.:]*+)?"
+    r"(\.[a-z]++)?"
 )
 
 PATTERN_EMAIL: Pattern[str] = regex.compile(
@@ -240,13 +242,13 @@ ALPHANUM_SPECIALS: str = regex.escape(r"".join(SPECIALS_ALLOWED))
 # Regex for alphanumeric text
 PATTERN_ALPHANUM: Pattern[str] = regex.compile(
     r"("
-    r"\p{N}?\p{L}+"
+    r"\p{N}?\p{L}++"
     r"["
-    r"\p{N}\p{L}\ " + ALPHANUM_SPECIALS + r"]*"
+    r"\p{N}\p{L}\ " + ALPHANUM_SPECIALS + r"]*+"
     r"|"
     r"\p{L}?"
     r"["
-    r"\p{N}\p{L}\ " + ALPHANUM_SPECIALS + r"]+"
+    r"\p{N}\p{L}\ " + ALPHANUM_SPECIALS + r"]++"
     r")"
 )
 
@@ -256,13 +258,13 @@ ALPANUM_QUOTED_SPECIALS: str = regex.escape(
 # Regex for alphanumeric text in quoted strings
 PATTERN_ALPHANUM_QUOTED: Pattern[str] = regex.compile(
     r"("
-    r"\p{N}?\p{L}+"
+    r"\p{N}?\p{L}++"
     r"["
-    r"\p{N}\p{L}\ " + ALPANUM_QUOTED_SPECIALS + r"]*"
+    r"\p{N}\p{L}\ " + ALPANUM_QUOTED_SPECIALS + r"]*+"
     r"|"
     r"\p{L}?"
     r"["
-    r"\p{N}\p{L}\ " + ALPANUM_QUOTED_SPECIALS + r"]+"
+    r"\p{N}\p{L}\ " + ALPANUM_QUOTED_SPECIALS + r"]++"
     r")"
 )
 

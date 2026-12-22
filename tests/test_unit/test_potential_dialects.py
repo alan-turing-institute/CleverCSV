@@ -7,6 +7,7 @@ Author: Gertjan van den Burg
 
 """
 
+import time
 import unittest
 
 from clevercsv.potential_dialects import filter_urls
@@ -29,6 +30,18 @@ class PotentialDialectTestCase(unittest.TestCase):
         data = "A,B\nwww.google.com,10\nhttps://gertjanvandenburg.com,25\n"
         exp = "A,B\nU,10\nU,25\n"
         self.assertEqual(exp, filter_urls(data))
+
+    def test_filter_urls_no_catastrophic_backtracking(self) -> None:
+        for payload in (
+            "id,name\n1," + "a." * 6000 + "\n2,b,c\n",
+            "a" * 20000 + "!",
+            "http://" + "a." * 6000,
+        ):
+            t0 = time.perf_counter()
+            out = filter_urls(payload)
+            elapsed = time.perf_counter() - t0
+            self.assertEqual(out, payload)
+            self.assertLess(elapsed, 0.5)
 
     def test_get_quotechars(self) -> None:
         data = "A,B,'A',B\"D\"E"

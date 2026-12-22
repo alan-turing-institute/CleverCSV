@@ -7,6 +7,7 @@ Author: Gertjan van den Burg
 
 """
 
+import time
 import unittest
 
 from clevercsv.detect_type import TypeDetector
@@ -394,6 +395,34 @@ class TypeDetectorTestCase(unittest.TestCase):
         for cell in no_pct:
             with self.subTest(cell=cell):
                 self.assertFalse(self.td.is_percentage(cell))
+
+    def test_regex_no_catastrophic_backtracking(self) -> None:
+        cases = [
+            (
+                "number_dot",
+                lambda: self.td.is_number("0." + "1" * 10000 + "x"),
+            ),
+            (
+                "number_comma",
+                lambda: self.td.is_number("0," + "1" * 10000 + "x"),
+            ),
+            (
+                "alphanum",
+                lambda: self.td.is_unicode_alphanum("a" * 10000 + "@"),
+            ),
+            (
+                "alphanum_quoted",
+                lambda: self.td.is_unicode_alphanum(
+                    "a" * 10000 + "@", is_quoted=True
+                ),
+            ),
+            ("url", lambda: self.td.is_url("a." * 6000)),
+        ]
+        for name, fn in cases:
+            with self.subTest(name=name):
+                t0 = time.perf_counter()
+                self.assertFalse(fn())
+                self.assertLess(time.perf_counter() - t0, 0.5)
 
     """
     Type Score tests
