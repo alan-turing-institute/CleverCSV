@@ -160,6 +160,34 @@ bytearray(b'fake data'),10:35:30,2006-10-27T02:30:45
         detector = Detector()
         self.assertFalse(detector.has_header(""))
 
+    def test_has_header_mixed_int_float(self) -> None:
+        detector = Detector()
+        # Issue #44: float followed by int in the numeric column
+        float_then_int = (
+            "col1,col2,col3\n"
+            'hello,"hello world", 1.2\n'
+            'world,"hello world", 1.2\n'
+            'test,"hello world 您", 1\n'
+        )
+        self.assertTrue(detector.has_header(float_then_int))
+
+        # Reverse order: int followed by float in the numeric column
+        int_then_float = (
+            "col1,col2,col3\n"
+            'hello,"hello world", 1\n'
+            'world,"hello world", 1\n'
+            'test,"hello world 您", 1.2\n'
+        )
+        self.assertTrue(detector.has_header(int_then_float))
+
+        # Without a header row, mixed int/float should still return False
+        no_header = (
+            'hello,"hello world", 1\n'
+            'world,"hello world", 1.2\n'
+            'test,"hello world 您", 2\n'
+        )
+        self.assertFalse(detector.has_header(no_header))
+
     def test_detect_method_normal(self) -> None:
         detector = Detector()
         non_normal = "a,b\n1,2,3\n"
