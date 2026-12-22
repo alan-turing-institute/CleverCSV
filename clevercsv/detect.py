@@ -180,6 +180,11 @@ class Detector:
                 if thisType != columnTypes[col]:
                     if columnTypes[col] is None:  # add new column type
                         columnTypes[col] = thisType
+                    elif (thisType is float and columnTypes[col] is int) or (
+                        thisType is int and columnTypes[col] is float
+                    ):
+                        # mismatch between float and int, assume float
+                        columnTypes[col] = float
                     else:
                         # type is inconsistent, remove column from
                         # consideration
