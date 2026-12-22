@@ -224,7 +224,7 @@ def break_ties_two(
             d_yes = B if d_no == A else A
 
             X = list(parse_string(data, dialect=d_no))
-            Y = list(parse_string(data, dialect=d_yes))
+            Y = list(parse_string(data, dialect=d_yes, return_quoted=True))
 
             if len(X) != len(Y):
                 return None
@@ -232,21 +232,33 @@ def break_ties_two(
                 if len(row_X) != len(row_Y):
                     return None
 
-            # if we're here, then there is no effect on structure.
-            # we test if the only cells that differ are those that have an
-            # escapechar+quotechar combination.
+            # If we're here, then there is no effect on structure. We test if
+            # every differing cell is explained by an escaped quotechar (eq),
+            # a self-escaped escapechar (ee), or a quoted cell, with at least
+            # one escaped quotechar occurrence.
             assert isinstance(d_yes.escapechar, str)
             assert isinstance(d_yes.quotechar, str)
             eq = d_yes.escapechar + d_yes.quotechar
+            ee = d_yes.escapechar + d_yes.escapechar
+            has_diff = False
+            has_eq = False
             for row_X, row_Y in zip(X, Y):
-                for x, y in zip(row_X, row_Y):
+                for x, (y, is_quoted) in zip(row_X, row_Y):
                     if x != y:
-                        if eq not in x:
+                        has_diff = True
+                        if eq in x:
+                            has_eq = True
+                        elif not (ee in x or is_quoted):
                             return None
 
-            # Now we know that the only cells that have the
-            # escapechar+quotechar combination are the cause of the difference.
-            # The right thing to do is to return the dialect that uses them.
+            if not has_diff:
+                return d_no
+            if not has_eq:
+                return None
+
+            # Now we know that the differing cells are explained by the escape
+            # and quote characters (including at least one escapechar+quotechar
+            # sequence). Return the dialect that uses them.
             return d_yes
 
     return None
