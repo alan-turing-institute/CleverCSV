@@ -125,8 +125,8 @@ class Detector:
     def has_header(self, sample: str, max_rows_to_check: int = 20) -> bool:
         """Detect if a file has a header from a sample.
 
-        This function is copied from CPython! The only change we've made is to
-        use our dialect detection method.
+        This function is adapted from CPython's ``csv.Sniffer.has_header``,
+        using CleverCSV's dialect detection and a few edge-case fixes.
 
         """
 
@@ -201,7 +201,6 @@ class Detector:
                     hasHeader -= 1
             else:  # attempt typecast
                 if colType is None:
-                    hasHeader += 1
                     continue
 
                 try:

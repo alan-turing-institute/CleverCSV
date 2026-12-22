@@ -160,6 +160,14 @@ bytearray(b'fake data'),10:35:30,2006-10-27T02:30:45
         detector = Detector()
         self.assertFalse(detector.has_header(""))
 
+    def test_has_header_single_row(self) -> None:
+        detector = Detector()
+        self.assertFalse(
+            detector.has_header('{"fake": "json", "fake2":"json2"}')
+        )
+        self.assertFalse(detector.has_header("a,b,c\n"))
+        self.assertFalse(detector.has_header("1,2,3\n"))
+
     def test_has_header_mixed_int_float(self) -> None:
         detector = Detector()
         # Issue #44: float followed by int in the numeric column
