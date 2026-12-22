@@ -35,6 +35,19 @@ jobs:
         with:
           version: "v0.17.7"
 
+      - name: Lint manpages
+        run: |
+          failed=0
+          for f in man/*.1; do
+            out=$(LC_ALL=C.UTF-8 MANROFFSEQ='' MANWIDTH=80 man --warnings -E UTF-8 -l -Tutf8 -Z "$f" 2>&1 >/dev/null)
+            if [ -n "$out" ]; then
+              echo "$f:"
+              echo "$out"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
   type-check:
     name: Type checks for CleverCSV
     runs-on: ubuntu-latest

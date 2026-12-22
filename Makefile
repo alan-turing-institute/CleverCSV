@@ -74,7 +74,7 @@ integration_partial: venv ## Run partial integration tests
 # Documentation #
 #################
 
-.PHONY: docs doc man
+.PHONY: docs doc man check_man
 
 docs: doc
 doc: venv ## Build documentation with Sphinx
@@ -90,6 +90,19 @@ doc: venv ## Build documentation with Sphinx
 man: venv ## Build man pages using Wilderness
 	source $(VENV_DIR)/bin/activate && \
 		python build_manpages.py
+	$(MAKE) check_man
+
+check_man: ## Check man pages for troff/man warnings
+	@failed=0; \
+	for f in man/*.1; do \
+		out=$$(LC_ALL=C.UTF-8 MANROFFSEQ='' MANWIDTH=80 man --warnings -E UTF-8 -l -Tutf8 -Z "$$f" 2>&1 >/dev/null); \
+		if [ -n "$$out" ]; then \
+			echo "$$f:"; \
+			echo "$$out"; \
+			failed=1; \
+		fi; \
+	done; \
+	exit $$failed
 
 #######################
 # Virtual environment #

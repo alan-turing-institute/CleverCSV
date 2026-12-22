@@ -16,9 +16,9 @@ from ._utils import parse_int
 class StandardizeCommand(Command):
     _description = (
         "The standardize command can be used to convert a non-standard "
-        "CSVfile to the standard RFC-4180 format [1]. When using the "
+        "CSV file to the standard RFC-4180 format [1]. When using the "
         "--in-place option, the return code of CleverCSV can be used to check "
-        "whether a file was altered or not. The return code"
+        "whether a file was altered or not. The return code "
         "will be 2 when the file was altered and 0 otherwise.\n\n"
         "[1]: https://tools.ietf.org/html/rfc4180"
     )
@@ -59,7 +59,7 @@ class StandardizeCommand(Command):
             "--target-encoding",
             help="Set the encoding of the output file(s)",
             description=(
-                "If ommited, the output file encoding while be the same "
+                "If omitted, the output file encoding will be the same "
                 "as that of the original file."
             ),
             type=str,

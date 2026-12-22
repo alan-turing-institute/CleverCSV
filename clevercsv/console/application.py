@@ -63,7 +63,7 @@ class CleverCSVApplication(Application):
             "2. CleverCSV documentation\n"
             "   https://clevercsv.readthedocs.io\n\n"
             "3. Wrangling Messy CSV Files by Detecting Row and Type Patterns\n"
-            "   https://gertjanvandenburg.com/papers/VandenBurg_Nazabal_Sutton_-_Wrangling_Messy_CSV_Files_by_Detecting_Row_and_Type_Patterns_2019.pdf"
+            "   https://arxiv.org/abs/1811.11242"
         ),
     }
 
