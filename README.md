@@ -78,7 +78,7 @@ For the Python package:
 
 And for the command line interface:
 
-```python
+```text
 # Install the full version of CleverCSV (this includes the command line interface)
 $ pip install clevercsv[full]
 

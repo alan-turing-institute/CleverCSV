@@ -1,5 +1,41 @@
 # Changelog
 
+## Version 0.9.0
+
+* Bump minimum Python version to 3.11
+* Add `clevercsv.standardize()` in `clevercsv.standardization` and delegate the
+  `standardize` CLI command to it (closes #107, thanks to @gndakota)
+* Prevent catastrophic backtracking in URL, number, and alphanumeric regexes
+  (reported by F1Security Team HLML / @HLMLSAMDO)
+* Improve dialect tie-breaking in `break_ties_two` (handle self-escaped and
+  quoted cells alongside escaped quotes, see #134) and `break_ties_three`
+* Improve `Detector.has_header()`: treat mixed `int`/`float` columns as `float`
+  (closes #44, thanks to @ben-bitdotio), and return `False` on empty input or
+  when no data rows match the first row's width (closes #43)
+* Return `None` from `Detector.detect(..., method="normal")` when normal-form
+  detection is inconclusive instead of falling back to consistency detection
+* Robustify `get_encoding()` by validating full-stream decodability and falling
+  back cleanly from `cchardet`
+* Fix `DictReader.fieldnames` raising `AssertionError` on empty files (#171,
+  thanks to Vincent Gao), honor mixed-case `extrasaction="raise"` in
+  `DictWriter` (#189, thanks to @anticipate218), stop escaping quotes when
+  writing with an empty `quotechar` (#188, thanks to @v3rysp3d), and avoid
+  mutating caller `SimpleDialect` instances in `reader`
+* Fix empty iterable handling in `write_table()` and `write_dicts()`, and
+  validate constant row length before transposing in `write_table()`
+* Fix CLI edge cases: pad ragged rows when transposing in `standardize`, handle
+  empty and ragged files in `view -t`, escape filenames in `code`, and report
+  file I/O errors cleanly
+* Fix manpage typos and troff warnings (see #144, thanks to @baldurmen) and add
+  a manpage lint check in CI
+* Explicitly define `tool.setuptools.packages` in `pyproject.toml` (#173,
+  thanks to @baldurmen)
+* Document conda-forge installation in the README (closes #120, thanks to
+  @radixun) and add `docs/parser_design.md` and `CONTRIBUTING.md`
+* Internal: migrate type checking from `mypy` to `ty`, modernize Python 3.10+
+  type annotations, restore `field_size_limit` in `finally`, and fix
+  `escape_next` state reset in `masked_by_quotechar`
+
 ## Version 0.8.5
 
 * Fix reference counting bug in C extension 

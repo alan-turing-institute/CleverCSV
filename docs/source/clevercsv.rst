@@ -20,10 +20,26 @@ clevercsv.break\_ties module
    :show-inheritance:
    :undoc-members:
 
+clevercsv.cabstraction module
+-----------------------------
+
+.. automodule:: clevercsv.cabstraction
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 clevercsv.consistency module
 ----------------------------
 
 .. automodule:: clevercsv.consistency
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+clevercsv.cparser module
+------------------------
+
+.. automodule:: clevercsv.cparser
    :members:
    :show-inheritance:
    :undoc-members:
@@ -100,14 +116,6 @@ clevercsv.exceptions module
    :show-inheritance:
    :undoc-members:
 
-clevercsv.method module
------------------------
-
-.. automodule:: clevercsv.method
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 clevercsv.normal\_form module
 -----------------------------
 
@@ -128,6 +136,14 @@ clevercsv.read module
 ---------------------
 
 .. automodule:: clevercsv.read
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+clevercsv.standardization module
+--------------------------------
+
+.. automodule:: clevercsv.standardization
    :members:
    :show-inheritance:
    :undoc-members:

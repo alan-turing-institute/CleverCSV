@@ -2,12 +2,50 @@
 Changelog
 =========
 
+Version 0.9.0
+-------------
+
+
+* Bump minimum Python version to 3.11
+* Add ``clevercsv.standardize()`` in ``clevercsv.standardization`` and delegate the
+  ``standardize`` CLI command to it (closes #107, thanks to @gndakota)
+* Prevent catastrophic backtracking in URL, number, and alphanumeric regexes
+  (reported by F1Security Team HLML / @HLMLSAMDO)
+* Improve dialect tie-breaking in ``break_ties_two`` (handle self-escaped and
+  quoted cells alongside escaped quotes, see #134) and ``break_ties_three``
+* Improve ``Detector.has_header()``\ : treat mixed ``int``\ /\ ``float`` columns as ``float``
+  (closes #44, thanks to @ben-bitdotio), and return ``False`` on empty input or
+  when no data rows match the first row's width (closes #43)
+* Return ``None`` from ``Detector.detect(..., method="normal")`` when normal-form
+  detection is inconclusive instead of falling back to consistency detection
+* Robustify ``get_encoding()`` by validating full-stream decodability and falling
+  back cleanly from ``cchardet``
+* Fix ``DictReader.fieldnames`` raising ``AssertionError`` on empty files (#171,
+  thanks to Vincent Gao), honor mixed-case ``extrasaction="raise"`` in
+  ``DictWriter`` (#189, thanks to @anticipate218), stop escaping quotes when
+  writing with an empty ``quotechar`` (#188, thanks to @v3rysp3d), and avoid
+  mutating caller ``SimpleDialect`` instances in ``reader``
+* Fix empty iterable handling in ``write_table()`` and ``write_dicts()``\ , and
+  validate constant row length before transposing in ``write_table()``
+* Fix CLI edge cases: pad ragged rows when transposing in ``standardize``\ , handle
+  empty and ragged files in ``view -t``\ , escape filenames in ``code``\ , and report
+  file I/O errors cleanly
+* Fix manpage typos and troff warnings (see #144, thanks to @baldurmen) and add
+  a manpage lint check in CI
+* Explicitly define ``tool.setuptools.packages`` in ``pyproject.toml`` (#173,
+  thanks to @baldurmen)
+* Document conda-forge installation in the README (closes #120, thanks to
+  @radixun) and add ``docs/parser_design.md`` and ``CONTRIBUTING.md``
+* Internal: migrate type checking from ``mypy`` to ``ty``\ , modernize Python 3.10+
+  type annotations, restore ``field_size_limit`` in ``finally``\ , and fix
+  ``escape_next`` state reset in ``masked_by_quotechar``
+
 Version 0.8.5
 -------------
 
 
-* Fix reference counting bug in C extension 
-  `#162 <https://github.com/alan-turing-institute/CleverCSV/issues/162>`_\ , 
+* Fix reference counting bug in C extension
+  `#162 <https://github.com/alan-turing-institute/CleverCSV/issues/162>`_\ ,
   thanks to @wr-web
 * Fix additional issues in C extensions
 * Migrate away from setup.py to pyproject.toml
@@ -23,7 +61,7 @@ Version 0.8.3
 -------------
 
 
-* Allow users to specify output encoding for some CLI commands (thanks to 
+* Allow users to specify output encoding for some CLI commands (thanks to
   @jbdesbas)
 * Optimize the normal-form detection (thanks to @no23reason)
 * Internal: fix names of C modules
@@ -33,7 +71,7 @@ Version 0.8.2
 
 
 * Add more type hints to CleverCSV
-* Move the import of the optional tabview dependency to where it's needed (for 
+* Move the import of the optional tabview dependency to where it's needed (for
   #101)
 * Allow inspecting more rows for header detection (fixes #98)
 
@@ -50,9 +88,9 @@ Version 0.8.0
 -------------
 
 
-* Improve median runtime by ~68% (~52% on average) by: 1) more caching, 2) 
+* Improve median runtime by ~68% (~52% on average) by: 1) more caching, 2)
   implementing a heavy function in C.
-* Redesign computation of consistency measure to a class: 
+* Redesign computation of consistency measure to a class:
   ``ConsistencyDetector``.
 * Fix potential memory leak in C code for base abstraction
 * Fixes to escape sequences in regexes (thanks to @JakobGM!)
@@ -76,14 +114,14 @@ Version 0.7.5
 -------------
 
 
-* Add support for Python 3.11 by fixing a bug regarding empty strings in 
+* Add support for Python 3.11 by fixing a bug regarding empty strings in
   dialects (thanks to @stefanor!)
-* Fix installation error due to change in internals at setuptools (thanks to 
+* Fix installation error due to change in internals at setuptools (thanks to
   @mweinelt!)
-* Migrate to `faust-cchardet <https://github.com/faust-streaming/cChardet/>`_ as 
-  cChardet fails to install on Python 3.11 (on Windows, currently only chardet 
+* Migrate to `faust-cchardet <https://github.com/faust-streaming/cChardet/>`_ as
+  cChardet fails to install on Python 3.11 (on Windows, currently only chardet
   will work for Python 3.11)
-* Migrate to `packaging <https://github.com/pypa/packaging>`_ for version 
+* Migrate to `packaging <https://github.com/pypa/packaging>`_ for version
   comparison
 
 Version 0.7.4
@@ -114,26 +152,26 @@ Version 0.7.1
 * Remove deprecated wrapper functions
 * Expand URL regex to support ``localhost:<port>`` urls
 * Minor changes to the TypeDetector API
-* Add cChardet as optional dependency (fixes 
+* Add cChardet as optional dependency (fixes
   `#48 <https://github.com/alan-turing-institute/CleverCSV/issues/48>`_\ )
 
 Version 0.7.0
 -------------
 
 
-* Add a JSON object data type to address a specific failure case 
+* Add a JSON object data type to address a specific failure case
   (\ `#37 <https://github.com/alan-turing-institute/CleverCSV/issues/37>`_\ ).
 * Add support for timezones for time data type
-* Add support for building wheels on non-native architectures 
+* Add support for building wheels on non-native architectures
   (\ `#39 <https://github.com/alan-turing-institute/CleverCSV/issues/39>`_\ ).
-* Add a flag to disable skipping type detection using the command line 
+* Add a flag to disable skipping type detection using the command line
   interface.
 
 Version 0.6.8
 -------------
 
 
-* Add a "bytearray" type to address a specific failure case 
+* Add a "bytearray" type to address a specific failure case
   (\ `#35 <https://github.com/alan-turing-institute/CleverCSV/issues/35>`_\ ).
 * Minor clarifications to licensing.
 
@@ -141,15 +179,15 @@ Version 0.6.7
 -------------
 
 
-* Updates to release process. This version introduces pre-compiled wheels for 
+* Updates to release process. This version introduces pre-compiled wheels for
   Python 3.9.
 
 Version 0.6.6
 -------------
 
 
-* Add an ``encoding`` argument to ``write_table`` to allow specifying the output 
-  encoding. Thanks to @mitchgrogg for reporting `issue 
+* Add an ``encoding`` argument to ``write_table`` to allow specifying the output
+  encoding. Thanks to @mitchgrogg for reporting `issue
   #27 <https://github.com/alan-turing-institute/CleverCSV/issues/27>`_.
 
 Version 0.6.5
@@ -164,61 +202,61 @@ Version 0.6.4
 -------------
 
 
-* Various speed ups to constructing the list of potential dialects. This 
-  removes a costly step of the detection process that will likely add a few 
-  more potential dialects, but has the end result of making overall dialect 
+* Various speed ups to constructing the list of potential dialects. This
+  removes a costly step of the detection process that will likely add a few
+  more potential dialects, but has the end result of making overall dialect
   detection faster.
 
 Version 0.6.3
 -------------
 
 
-* Rename wrapper functions to a more coherent naming scheme. Old names will be 
+* Rename wrapper functions to a more coherent naming scheme. Old names will be
   available until 0.7.0, but now produce a FutureWarning.
 * Add ``stream_dicts`` wrapper function.
-* Improve handling of file encoding for the ``read_dataframe`` wrapper: 
+* Improve handling of file encoding for the ``read_dataframe`` wrapper:
   detected encoding is now passed on to Pandas.
-* Fix handling of optional dependency error for TabView on non-Windows 
+* Fix handling of optional dependency error for TabView on non-Windows
   platforms.
 
 Version 0.6.2
 -------------
 
 
-* Update URL regex to avoid catastrophic backtracking and increase 
-  performance. See `issue 
-  #13 <https://github.com/alan-turing-institute/CleverCSV/issues/13>`_ and 
-  `issue #15 <https://github.com/alan-turing-institute/CleverCSV/issues/15>`_. 
+* Update URL regex to avoid catastrophic backtracking and increase
+  performance. See `issue
+  #13 <https://github.com/alan-turing-institute/CleverCSV/issues/13>`_ and
+  `issue #15 <https://github.com/alan-turing-institute/CleverCSV/issues/15>`_.
   Thanks to @kaskawu for the fix and @jlumbroso for re-raising the issue.
-* Add ``num_chars`` keyword argument to ``read_as_dicts`` and ``csv2df`` 
+* Add ``num_chars`` keyword argument to ``read_as_dicts`` and ``csv2df``
   wrappers.
-* Improve documentation w.r.t. handling large files. Thanks to @jlumbroso for 
+* Improve documentation w.r.t. handling large files. Thanks to @jlumbroso for
   raising this issue.
 
 Version 0.6.1
 -------------
 
 
-* Add an ``explore`` command to the command line application for CleverCSV. 
-  This command makes it easy to start exploring a CSV file using the Python 
+* Add an ``explore`` command to the command line application for CleverCSV.
+  This command makes it easy to start exploring a CSV file using the Python
   interactive shell.
 
 Version 0.6.0
 -------------
 
 
-* Split the package into a "core" and "full" version. This allows users who 
-  only need the improved dialect detection functionality to download a version 
-  with a smaller footprint. Fixes `issue 
-  #10 <https://github.com/alan-turing-institute/CleverCSV/issues/10>`_\ ]. Thanks 
+* Split the package into a "core" and "full" version. This allows users who
+  only need the improved dialect detection functionality to download a version
+  with a smaller footprint. Fixes `issue
+  #10 <https://github.com/alan-turing-institute/CleverCSV/issues/10>`_\ ]. Thanks
   to @seperman.
 
 Version 0.5.6
 -------------
 
 
-* Fix speed of ``unix_path`` regex used in type detection. (\ `issue 
-  #13 <https://github.com/alan-turing-institute/CleverCSV/issues/13>`_\ ). Thanks 
+* Fix speed of ``unix_path`` regex used in type detection. (\ `issue
+  #13 <https://github.com/alan-turing-institute/CleverCSV/issues/13>`_\ ). Thanks
   to @kaskawu.
 
 Version 0.5.5
@@ -233,7 +271,7 @@ Version 0.5.4
 -------------
 
 
-* Fix bugs discovered from fuzz testing (\ `issue 
+* Fix bugs discovered from fuzz testing (\ `issue
   #7 <https://github.com/alan-turing-institute/CleverCSV/issues/7>`_\ )
 * Minor changes to readme and code quality
 
@@ -241,7 +279,7 @@ Version 0.5.3
 -------------
 
 
-* Fix using nan as default value when skipping a dialect (\ `issue 
+* Fix using nan as default value when skipping a dialect (\ `issue
   #5 <https://github.com/alan-turing-institute/CleverCSV/issues/5>`_\ )
 
 Version 0.5.2
@@ -354,8 +392,7 @@ Version 0.3.3
 -------------
 
 
-* Ensure detected encoding is in the generated Python code for the ``clevercsv 
-  code`` command.
+* Ensure detected encoding is in the generated Python code for the ``clevercsv  code`` command.
 * Ensure encoding is detected in ``wrappers.detect_dialect``.
 * Bugfix in integration test
 * Expand readme
